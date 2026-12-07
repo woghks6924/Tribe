@@ -84,8 +84,8 @@ export default function StitchCityPage() {
         <h2 className="text-[11px] tracking-[0.1em] text-ink-faint uppercase">Status &amp; business model</h2>
         <p className="text-sm leading-relaxed text-ink-muted">
           STITCH CITY is in closed testing with members of the Tri.be running crew ahead of a public iOS
-          release. The app is free to use. Tri.be earns revenue from its running apparel and plans to offer
-          optional merchandise related to the game.
+          release. The app is free to use and shows no advertising. Tri.be is a running apparel brand, and
+          its revenue comes from apparel sold in the Tri.be store.
         </p>
       </section>
 
