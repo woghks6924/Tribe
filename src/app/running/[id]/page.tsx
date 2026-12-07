@@ -154,13 +154,16 @@ export default async function RunningFormPage({ params }: { params: Promise<{ id
           </a>
         )}
 
-        {/* 모든 러닝 신청폼 공통 고지: 폼별 설정이 아니라 코드에 고정해서 기존·신규 폼 전부에 자동으로 보인다. */}
-        <div className="flex flex-col gap-1 border border-line-strong bg-base-elevated px-4 py-3.5">
-          <span className="text-xs font-bold tracking-[0.08em] text-ink uppercase">환불 안내</span>
-          <p className="text-sm leading-relaxed text-ink">
-            원활한 행사 운영을 위해 입금이 확인된 이후에는 참가자 개인 사정에 의한 환불이 어렵습니다. 행사 취소 등 주최 측 사유로 진행되지 못하는 경우에는 전액 환불됩니다.
-          </p>
-        </div>
+        {/* 참가비가 있는 러닝 신청폼 공통 고지: 폼별 설정이 아니라 코드에 고정해서 기존·신규 폼에 자동으로 보인다.
+            참가비가 없는 폼(설문 등)은 입금이 없으니 보여주지 않는다. */}
+        {(form.entryFee ?? 0) > 0 && (
+          <div className="flex flex-col gap-1 border border-line-strong bg-base-elevated px-4 py-3.5">
+            <span className="text-xs font-bold tracking-[0.08em] text-ink uppercase">환불 안내</span>
+            <p className="text-sm leading-relaxed text-ink">
+              원활한 행사 운영을 위해 입금이 확인된 이후에는 참가자 개인 사정에 의한 환불이 어렵습니다. 행사 취소 등 주최 측 사유로 진행되지 못하는 경우에는 전액 환불됩니다.
+            </p>
+          </div>
+        )}
 
         <RunningSignupForm
           formId={form.id}
