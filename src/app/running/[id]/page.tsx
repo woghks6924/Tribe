@@ -154,6 +154,12 @@ export default async function RunningFormPage({ params }: { params: Promise<{ id
           </a>
         )}
 
+        {/* 모든 러닝 신청폼 공통 고지: 폼별 설정이 아니라 코드에 고정해서 기존·신규 폼 전부에 자동으로 보인다. */}
+        <div className="flex flex-col gap-1 border border-line-strong bg-base-elevated px-4 py-3.5">
+          <span className="text-xs font-bold tracking-[0.08em] text-ink uppercase">환불 안내</span>
+          <p className="text-sm font-semibold text-ink">입금 후에는 원활한 진행과 행사를 위해 환불이 불가합니다.</p>
+        </div>
+
         <RunningSignupForm
           formId={form.id}
           fields={form.fields}
