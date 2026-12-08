@@ -6,12 +6,14 @@ export const metadata: Metadata = {
   title: "STITCH CITY by Tri.be — Run, stitch, collect",
   description:
     "STITCH CITY is a running game for iOS by Tri.be. Every kilometre you run becomes stitches that complete embroidery patterns and sew the streets you ran onto a quilt map of the city.",
+  // 메뉴에 걸지 않고 검색에도 잡히지 않게 한다(주소를 아는 사람만 본다)
+  robots: { index: false, follow: false },
 };
 
 const FEATURES = [
   {
     en: "Run to earn stitches",
-    ko: "달린 만큼 땀을 받습니다",
+    ko: "달린 만큼 스티치를 받습니다",
     body: "Outdoor runs, treadmill runs and other workouts are converted into stitches: 10 stitches per kilometre run, or per 10 minutes of other exercise.",
   },
   {
@@ -45,7 +47,7 @@ export default function StitchCityPage() {
         </p>
         <p className="text-sm leading-relaxed text-ink-muted">
           STITCH CITY는 서울의 러닝 크루이자 러닝 의류 브랜드인 Tri.be가 만드는 아이폰용 러닝 게임입니다.
-          달린 기록이 땀이 되고, 땀으로 도안을 수놓아 펫을 얻고, 달린 길이 도시 지도 위에 바느질 자국으로
+          달린 기록이 스티치가 되고, 스티치로 도안을 수놓아 펫을 얻고, 달린 길이 도시 지도 위에 바느질 자국으로
           남습니다.
         </p>
       </header>

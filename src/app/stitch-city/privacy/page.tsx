@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: "Privacy Policy — STITCH CITY by Tri.be",
   description:
     "How STITCH CITY, the running game by Tri.be, collects, uses, stores, shares and deletes personal data, including workout data from Apple Health and Garmin Connect.",
+  // 메뉴에 걸지 않고 검색에도 잡히지 않게 한다(주소를 아는 사람만 본다)
+  robots: { index: false, follow: false },
 };
 
 type Block = { en: string; ko: string; itemsEn: string[]; itemsKo: string[] };
