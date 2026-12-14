@@ -37,7 +37,7 @@ const BLOCKS: Block[] = [
       "Crew territory (optional, only if you are in a crew): the 500-metre map cells your outdoor workouts passed through. Used for the weekly crew territory game.",
       "Game progress: level, stitches, patterns, pets and items are saved to your account on our servers so that you can continue after reinstalling the app or changing phones. The lines of the routes you ran and the streets you have sewn are kept on your device only.",
       "Game scores: your best score in each mini-game. Used for leaderboards.",
-      "Things you post: short messages on the December tree event, and reports you send about a crew name, crew logo or tree message. Used to show the event and to review reported content.",
+      "Things you post: short messages on the December tree event, reports you send about a crew name, crew logo or tree message, and the list of users you have blocked. Used to show the event, to review reported content and to hide content from users you blocked.",
       "We collect only what these purposes need. We do not collect contacts, your photo library (other than a crew logo image a crew leader chooses to upload), advertising identifiers or payment card data in the app.",
     ],
     itemsKo: [
@@ -49,7 +49,7 @@ const BLOCKS: Block[] = [
       "크루 땅따먹기(선택, 크루에 들어가 있는 경우에만): 야외 운동이 지나간 500m 크기의 지도 칸. 주간 크루 땅따먹기에 씁니다.",
       "게임 진행: 레벨, 스티치, 도안, 펫, 아이템을 서버의 계정에 저장합니다. 앱을 다시 설치하거나 기기를 바꿔도 이어서 할 수 있게 하기 위한 것입니다. 달린 길의 선과 꿰맨 길은 기기에만 보관합니다.",
       "게임 기록: 미니게임별 최고 기록. 순위판에 씁니다.",
-      "직접 올린 내용: 12월 트리 행사의 짧은 메시지, 크루 이름·로고·트리 메시지에 대해 보낸 신고. 행사 화면 표시와 신고 내용 확인에 씁니다.",
+      "직접 올린 내용: 12월 트리 행사의 짧은 메시지, 크루 이름·로고·트리 메시지에 대해 보낸 신고, 내가 차단한 이용자 목록. 행사 화면 표시, 신고 내용 확인, 차단한 이용자의 내용을 가리는 데 씁니다.",
       "위 목적에 필요한 것만 수집합니다. 앱에서 연락처, 사진 보관함(크루장이 직접 골라 올린 크루 로고 한 장 제외), 광고 식별자, 결제 카드 정보는 수집하지 않습니다.",
     ],
   },
