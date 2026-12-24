@@ -770,3 +770,42 @@ model RaceConfig {
 
   updatedAt DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------
+// TRI.BE-MAS — 크리스마스 트리 꾸미기 (/running/christmas). 2026 시즌 한정 이벤트.
+// 회원가입 없이 이름 + PIN 4자리로 자기 트리를 만들고 고친다(/race와 같은 방식).
+// 카드 본문은 12/25 0시(KST) 전에는 서버가 아예 내려주지 않고, 그 뒤에는 누구나 읽는다.
+// 2027-01-01(KST) 이후 /api/cron/purge-xmas가 전부 지운다.
+// ---------------------------------------------------------------------------
+model XmasTree {
+  id               String    @id @default(cuid())
+  name             String    @unique // 2~8자 (앱 레벨 검증)
+  pinHash          String
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+
+  greeting String @default("") // 트리 주인의 한마디, 최대 40자
+  style    String @default("pine")
+  topper   String @default("star")
+  lights   String @default("warm")
+  ornament String @default("ball-red") // 크루 트리에 걸리는 내 오너먼트
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cards XmasCard[]
+}
+
+model XmasCard {
+  id     String   @id @default(cuid())
+  treeId String
+  tree   XmasTree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+
+  authorName String // 최대 12자
+  body       String // 최대 300자
+  ornament   String
+
+  createdAt DateTime @default(now())
+
+  @@index([treeId])
+}
