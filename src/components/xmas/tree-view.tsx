@@ -170,7 +170,7 @@ function CardModal({
         ) : (
           <div className="flex w-full flex-col items-center gap-3 border border-dashed border-(--x-line) px-6 py-10 text-center">
             <OrnamentIcon kind={card.ornament} size={64} />
-            <p className="xmas-ko text-3xl">From. {card.authorName}</p>
+            <p className="text-lg font-extrabold">From. {card.authorName}</p>
             <p className="text-sm leading-relaxed text-(--x-muted)">
               12월 25일 0시에 열려요.
               <span className="block text-xs text-(--x-faint)">그 전에는 트리 주인도 읽을 수 없어요.</span>
@@ -254,12 +254,12 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
           ← Crew tree
         </Link>
         {isOwner ? (
-          <button type="button" onClick={logout} className="xmas-ko cursor-pointer text-lg text-(--x-muted) hover:text-(--x-ink)">
+          <button type="button" onClick={logout} className="xmas-label cursor-pointer text-(--x-faint) hover:text-(--x-ink)">
             나가기
           </button>
         ) : (
           !closed && (
-            <button type="button" onClick={() => setModal("login")} className="xmas-ko cursor-pointer text-lg text-(--x-muted) hover:text-(--x-ink)">
+            <button type="button" onClick={() => setModal("login")} className="xmas-label cursor-pointer text-(--x-faint) hover:text-(--x-ink)">
               내 트리 열기
             </button>
           )
@@ -269,12 +269,12 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
       <main className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 pt-8 sm:pt-10 lg:flex-row lg:items-start lg:gap-12">
         <div className="flex w-full flex-col items-center text-center lg:sticky lg:top-10 lg:w-[46%]">
           <span className="xmas-label xmas-rise text-(--x-red)">{isOwner ? "My tree" : "Tree of"}</span>
-          <h1 className="xmas-ko xmas-rise mt-1 text-6xl leading-none break-all sm:text-8xl" style={{ animationDelay: "80ms" }}>
+          <h1 className="xmas-rise mt-1 text-5xl leading-none font-black tracking-tight break-all sm:text-7xl" style={{ animationDelay: "80ms" }}>
             {tree.name}
             <span className="xmas-serif ml-1 text-[0.6em] text-(--x-gold)">’s tree</span>
           </h1>
           {tree.greeting && (
-            <p className="xmas-hand xmas-rise mt-3 max-w-sm text-2xl leading-tight text-(--x-muted)" style={{ animationDelay: "160ms" }}>
+            <p className="xmas-rise mt-3 max-w-sm text-[16px] leading-snug text-(--x-muted)" style={{ animationDelay: "160ms" }}>
               “{tree.greeting}”
             </p>
           )}
@@ -312,7 +312,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
         <div className="mt-10 flex w-full flex-col gap-6 lg:mt-24 lg:w-[54%]">
           {tree.cards.length === 0 ? (
             <div className="border border-dashed border-(--x-line) px-5 py-10 text-center">
-              <p className="xmas-ko text-3xl">아직 카드가 없어요</p>
+              <p className="text-lg font-extrabold">아직 카드가 없어요</p>
               <p className="mt-1 text-sm text-(--x-muted)">
                 {isOwner ? "링크를 크루에 공유해서 카드를 받아보세요." : `${tree.name}님에게 첫 번째 카드를 달아주세요.`}
               </p>
@@ -352,7 +352,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
                     <button
                       type="button"
                       onClick={() => setOpenCardId(c.id)}
-                      className="xmas-ko flex cursor-pointer items-center gap-2 border border-(--x-line) py-1 pr-3 pl-2 text-xl hover:border-(--x-ink)"
+                      className="flex cursor-pointer items-center gap-2 border border-(--x-line) py-1.5 pr-3 pl-2 text-sm font-bold hover:border-(--x-ink)"
                     >
                       <OrnamentIcon kind={c.ornament} size={22} />
                       {c.authorName}
@@ -368,7 +368,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
 
           {isOwner && !closed && (
             <div className="flex flex-col gap-2 border border-(--x-line) bg-(--x-bg-2)/70 p-4">
-              <span className="xmas-ko text-xl text-(--x-gold)">내 트리</span>
+              <span className="xmas-label text-(--x-gold)">내 트리</span>
               <p className="text-sm text-(--x-muted)">
                 {revealed ? "오너먼트를 누르면 카드를 읽을 수 있어요." : "카드는 25일 0시에 열려요. 그때까지 링크를 공유해 카드를 모아보세요."}
               </p>
@@ -403,7 +403,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
         <div
           key={toast.key}
           role="status"
-          className="xmas-ko xmas-toast pointer-events-none fixed bottom-28 left-1/2 z-50 w-max max-w-[90vw] bg-(--x-ink) px-4 py-2 text-center text-xl text-(--x-bg)"
+          className="xmas-toast pointer-events-none fixed bottom-28 left-1/2 z-50 w-max max-w-[90vw] bg-(--x-ink) px-4 py-2.5 text-center text-sm font-bold text-(--x-bg)"
         >
           {toast.text}
         </div>

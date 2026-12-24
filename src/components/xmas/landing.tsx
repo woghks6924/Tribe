@@ -162,7 +162,7 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
               {steps.map((s, i) => (
                 <li
                   key={s}
-                  className="xmas-ko text-lg transition-all duration-500 sm:text-3xl"
+                  className="text-sm font-bold transition-all duration-500 sm:text-2xl"
                   style={{ opacity: step === i ? 1 : 0.28, transform: step === i ? "translateX(0)" : "translateX(-4px)" }}
                 >
                   <span className="xmas-serif mr-1.5 text-(--x-gold)">0{i + 1}</span>
@@ -203,7 +203,7 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
               >
                 <OrnamentIcon kind={selected.ornament} size={36} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="xmas-ko truncate text-2xl leading-tight">{selected.name}</span>
+                  <span className="truncate text-lg font-extrabold">{selected.name}</span>
                   <span className="text-xs text-(--x-muted)">카드 {selected.cardCount}장 · 트리 보러 가기</span>
                 </span>
                 <span className="text-xl transition-transform group-hover:translate-x-1">→</span>
@@ -270,11 +270,11 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
         </Link>
         {!closed &&
           (myTree ? (
-            <Link href={`/running/christmas/${myTree.id}`} className="xmas-ko border border-(--x-line) px-3 py-1.5 text-lg hover:border-(--x-ink)">
+            <Link href={`/running/christmas/${myTree.id}`} className="xmas-label border border-(--x-line) px-3 py-2 hover:border-(--x-ink)">
               내 트리 →
             </Link>
           ) : (
-            <button type="button" onClick={() => setModal("login")} className="xmas-ko cursor-pointer border border-(--x-line) px-3 py-1.5 text-lg hover:border-(--x-ink)">
+            <button type="button" onClick={() => setModal("login")} className="xmas-label cursor-pointer border border-(--x-line) px-3 py-2 hover:border-(--x-ink)">
               내 트리 열기
             </button>
           ))}
@@ -328,11 +328,11 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
               ) : isOpen ? (
                 <>
                   <span className="xmas-label text-(--x-gold)">Cards are open</span>
-                  <p className="xmas-ko text-5xl leading-none sm:text-7xl">카드가 열렸어요</p>
+                  <p className="xmas-display text-4xl sm:text-6xl">카드가 열렸어요</p>
                 </>
               ) : (
                 <>
-                  <span className="xmas-ko text-xl text-(--x-gold)">카드 오픈까지</span>
+                  <span className="xmas-label text-(--x-gold)">카드 오픈까지</span>
                   <Countdown revealAt={revealAt} now={now} />
                 </>
               )}
@@ -392,7 +392,7 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
               ].map(([num, title, body], i) => (
                 <div key={num} className="xmas-reveal flex flex-col gap-4 bg-(--x-bg) p-6 sm:p-8" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
                   <span className="xmas-display xmas-outline text-7xl">{num}</span>
-                  <h3 className="xmas-ko text-3xl leading-none">{title}</h3>
+                  <h3 className="text-xl font-extrabold">{title}</h3>
                   <p className="text-sm leading-relaxed text-(--x-muted)">{body}</p>
                 </div>
               ))}
@@ -432,10 +432,10 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
                         title={`${t.name}의 트리`}
                       />
                       <span className="mt-3 flex items-baseline justify-between gap-2">
-                        <span className="xmas-ko truncate text-2xl leading-tight">{t.name}</span>
+                        <span className="truncate text-[16px] font-extrabold">{t.name}</span>
                         <span className="xmas-label shrink-0 text-(--x-muted)">{t.cardCount} cards</span>
                       </span>
-                      {t.greeting && <span className="xmas-hand mt-1 line-clamp-2 text-lg leading-tight text-(--x-muted)">“{t.greeting}”</span>}
+                      {t.greeting && <span className="mt-1 line-clamp-2 text-sm leading-snug text-(--x-muted)">“{t.greeting}”</span>}
                     </Link>
                   </li>
                 ))}

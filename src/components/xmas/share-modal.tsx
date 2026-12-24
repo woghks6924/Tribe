@@ -92,7 +92,7 @@ export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
           ) : failed ? (
             <span className="px-3 text-center text-xs text-(--x-muted)">이 브라우저에서는 이미지를 만들 수 없어요. 링크만 공유해주세요.</span>
           ) : (
-            <span className="xmas-ko xmas-dot text-lg text-(--x-muted)">그리는 중…</span>
+            <span className="xmas-dot text-sm text-(--x-muted)">그리는 중…</span>
           )}
         </div>
 

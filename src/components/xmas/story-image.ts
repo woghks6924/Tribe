@@ -45,12 +45,12 @@ export async function renderStoryImage(opts: { svg: SVGSVGElement; root: HTMLEle
 
   // 페이지에 이미 올라온 웹폰트를 캔버스에서도 쓴다.
   const css = getComputedStyle(opts.root);
-  const fontKo = css.getPropertyValue("--font-xmas-ko").trim() || "sans-serif";
+  const fontKo = css.getPropertyValue("--font-pretendard").trim() || "sans-serif";
   const fontSerif = css.getPropertyValue("--font-xmas-serif").trim() || "serif";
   const fontDisplay = css.getPropertyValue("--font-bricolage").trim() || "sans-serif";
   const title = `${opts.name}의 트리`;
   await Promise.all([
-    document.fonts.load(`100px ${fontKo}`, `${title} 트리에 카드를 달아주세요`),
+    document.fonts.load(`800 100px ${fontKo}`, `${title} 트리에 카드를 달아주세요`),
     document.fonts.load(`italic 100px ${fontSerif}`, "-mas"),
     document.fonts.load(`800 100px ${fontDisplay}`, "MERRY TRI.BE"),
   ]).catch(() => undefined);
@@ -148,10 +148,10 @@ export async function renderStoryImage(opts: { svg: SVGSVGElement; root: HTMLEle
   // 이름과 안내
   ctx.textAlign = "center";
   ctx.fillStyle = "#f4f1e8";
-  fitFont(ctx, title, (s) => `400 ${s}px ${fontKo}`, 112, W - 160);
+  fitFont(ctx, title, (s) => `800 ${s}px ${fontKo}`, 100, W - 160);
   ctx.fillText(title, W / 2, 1490);
   ctx.fillStyle = "#f0b84a";
-  ctx.font = `400 54px ${fontKo}`;
+  ctx.font = `600 46px ${fontKo}`;
   ctx.fillText("트리에 카드를 달아주세요", W / 2, 1570);
   // 이 아래(약 1590~1680)는 링크 스티커를 붙일 자리로 비워 둔다.
   ctx.fillStyle = "rgba(244,241,232,0.55)";

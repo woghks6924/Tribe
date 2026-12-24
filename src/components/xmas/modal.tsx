@@ -41,7 +41,7 @@ export function XmasModal({
         }`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          {title ? <h2 className="xmas-ko text-4xl leading-none">{title}</h2> : <span />}
+          {title ? <h2 className="xmas-display text-3xl">{title}</h2> : <span />}
           <button
             type="button"
             onClick={onClose}
@@ -71,6 +71,6 @@ export function ErrorLine({ children }: { children: React.ReactNode }) {
 }
 
 export const BTN_PRIMARY =
-  "xmas-ko inline-flex cursor-pointer items-center justify-center gap-2 bg-(--x-ink) px-5 py-3 text-xl text-(--x-bg) transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-2 bg-(--x-ink) px-5 py-3.5 text-sm font-bold tracking-[0.08em] text-(--x-bg) uppercase transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50";
 export const BTN_GHOST =
-  "xmas-ko inline-flex cursor-pointer items-center justify-center gap-2 border border-(--x-line) px-5 py-3 text-xl text-(--x-ink) transition-colors duration-200 hover:border-(--x-ink) disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-2 border border-(--x-line) px-5 py-3.5 text-sm font-bold tracking-[0.08em] text-(--x-ink) uppercase transition-colors duration-200 hover:border-(--x-ink) disabled:cursor-not-allowed disabled:opacity-50";
