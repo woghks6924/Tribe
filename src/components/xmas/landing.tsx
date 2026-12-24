@@ -4,9 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { XmasPhase } from "@/lib/xmas/constants";
-import { TREE_SLOTS } from "@/lib/xmas/geometry";
-import type { TreeSummary } from "@/lib/xmas/server";
+import type { OrnamentKind, XmasPhase } from "@/lib/xmas/constants";
 import { pad2, splitCountdown, useNow, useRevealOnScroll, useScrollFrame } from "@/components/xmas/hooks";
 import { BTN_GHOST, BTN_PRIMARY } from "@/components/xmas/modal";
 import { OrnamentIcon } from "@/components/xmas/ornament";
@@ -15,7 +13,7 @@ import { Snow } from "@/components/xmas/snow";
 import { TreeArt } from "@/components/xmas/tree-art";
 
 type Props = {
-  trees: TreeSummary[];
+  stats: { trees: number; cards: number };
   phase: XmasPhase;
   revealAt: number;
   serverNow: number;
@@ -23,7 +21,6 @@ type Props = {
 };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-const CREW_LOOK = { style: "pine", topper: "star", lights: "warm" } as const;
 const GARLAND_COLORS = ["#ffd58a", "#e8442e", "#ffd58a", "#3fa796"];
 
 function Chars({ text, delay = 0 }: { text: string; delay?: number }) {
@@ -118,11 +115,14 @@ function Countdown({ revealAt, now }: { revealAt: number; now: number }) {
   );
 }
 
-// 스크롤에 맞춰 불이 켜지고 오너먼트가 걸리는 크루 트리 장면
-function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate: () => void; closed: boolean }) {
+// 스크롤에 맞춰 불이 켜지고 오너먼트가 걸리는 장면 — 내 트리가 이렇게 채워진다는 걸 보여주는 견본.
+const DEMO_LOOK = { style: "pine", topper: "star", lights: "warm" } as const;
+const DEMO_KINDS: OrnamentKind[] = ["ball-red", "star", "shoe", "ball-gold", "candy", "medal", "heart", "ball-teal", "bell", "sock", "gift", "flake"];
+const DEMO_ORNAMENTS = Array.from({ length: 30 }, (_, i) => ({ id: `demo-${i}`, kind: DEMO_KINDS[(i * 5) % DEMO_KINDS.length] }));
+
+function DemoScene({ stats, cta }: { stats: { trees: number; cards: number }; cta: React.ReactNode }) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const update = useCallback(() => {
     const el = sceneRef.current;
@@ -136,15 +136,12 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
   useScrollFrame(update);
 
   const lit = clamp01(p / 0.4);
-  const shown = clamp01((p - 0.28) / 0.45);
+  const shown = clamp01((p - 0.28) / 0.5);
   const step = p < 0.3 ? 0 : p < 0.72 ? 1 : 2;
-  const onTree = trees.slice(0, TREE_SLOTS);
-  const selected = trees.find((t) => t.id === selectedId) ?? null;
-  const cardTotal = trees.reduce((s, t) => s + t.cardCount, 0);
-  const steps = ["불을 켜고", "오너먼트를 걸고", "서로의 트리로"];
+  const steps = ["트리를 심고", "링크를 공유하면", "카드가 달려요"];
 
   return (
-    <section ref={sceneRef} id="crew" className="relative h-[240svh]">
+    <section ref={sceneRef} id="how" className="relative h-[240svh]">
       <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden">
         {/* 뒤에서 가로로 흐르는 큰 글자 */}
         <div
@@ -152,17 +149,17 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
           className="xmas-display xmas-outline pointer-events-none absolute top-1/2 left-1/2 text-[42vw] whitespace-nowrap opacity-60 will-change-transform sm:text-[30vw]"
           style={{ transform: `translate(${-50 + (0.5 - p) * 36}%, -50%)` }}
         >
-          CREW TREE
+          MY TREE
         </div>
 
         <div className="relative z-10 flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-2 px-5 sm:flex-row sm:gap-10">
           <div className="flex w-full shrink-0 flex-col gap-3 pt-16 sm:w-64 sm:pt-0">
-            <span className="xmas-label text-(--x-red)">Crew tree</span>
+            <span className="xmas-label text-(--x-red)">My tree</span>
             <ol className="flex gap-3 sm:flex-col sm:gap-1">
               {steps.map((s, i) => (
                 <li
                   key={s}
-                  className="xmas-ko text-lg transition-all duration-500 sm:text-3xl"
+                  className="text-sm font-bold transition-all duration-500 sm:text-2xl"
                   style={{ opacity: step === i ? 1 : 0.28, transform: step === i ? "translateX(0)" : "translateX(-4px)" }}
                 >
                   <span className="xmas-serif mr-1.5 text-(--x-gold)">0{i + 1}</span>
@@ -171,10 +168,10 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
               ))}
             </ol>
             <p className="hidden text-sm leading-relaxed text-(--x-muted) sm:block">
-              트리를 만들면 크루 트리에 내 오너먼트가 걸려요. 오너먼트를 누르면 그 사람의 트리로 갑니다.
+              내 트리 링크를 스토리나 단톡방에 올리면, 받은 사람이 오너먼트를 골라 카드를 달아줍니다.
             </p>
             <p className="xmas-label text-(--x-faint)">
-              {trees.length} trees · {cardTotal} cards
+              {stats.trees} trees · {stats.cards} cards
             </p>
           </div>
 
@@ -182,45 +179,10 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
             className="relative aspect-[400/540] h-[58svh] max-h-[640px] will-change-transform sm:h-[78svh]"
             style={{ transform: `scale(${0.82 + 0.18 * clamp01(p / 0.6)})` }}
           >
-            <TreeArt
-              look={CREW_LOOK}
-              lit={lit}
-              shown={shown}
-              ornaments={onTree.map((t) => ({ id: t.id, kind: t.ornament, label: `${t.name}의 트리` }))}
-              onOrnamentClick={setSelectedId}
-              highlightId={selectedId}
-              className="xmas-sway h-full w-full overflow-visible"
-              title="크루 트리"
-            />
+            <TreeArt look={DEMO_LOOK} lit={lit} shown={shown} ornaments={DEMO_ORNAMENTS} className="xmas-sway h-full w-full overflow-visible" title="견본 트리" />
           </div>
 
-          <div className="flex min-h-24 w-full shrink-0 flex-col items-center justify-center pb-6 sm:w-64 sm:items-start sm:pb-0">
-            {selected ? (
-              <Link
-                key={selected.id}
-                href={`/running/christmas/${selected.id}`}
-                className="xmas-rise group flex w-full max-w-xs items-center gap-3 border border-(--x-line) bg-(--x-bg-2)/90 px-4 py-3 backdrop-blur hover:border-(--x-ink)"
-              >
-                <OrnamentIcon kind={selected.ornament} size={36} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="xmas-ko truncate text-2xl leading-tight">{selected.name}</span>
-                  <span className="text-xs text-(--x-muted)">카드 {selected.cardCount}장 · 트리 보러 가기</span>
-                </span>
-                <span className="text-xl transition-transform group-hover:translate-x-1">→</span>
-              </Link>
-            ) : trees.length === 0 ? (
-              !closed && (
-                <button type="button" onClick={onCreate} className={BTN_PRIMARY}>
-                  첫 오너먼트 걸기
-                </button>
-              )
-            ) : (
-              <p className="text-center text-sm text-(--x-muted) sm:text-left">
-                오너먼트를 눌러보세요
-                <span className="xmas-dot ml-2 inline-block h-1.5 w-1.5 rounded-full bg-(--x-red) align-middle" />
-              </p>
-            )}
-          </div>
+          <div className="flex min-h-24 w-full shrink-0 flex-col items-center justify-center pb-6 sm:w-64 sm:items-start sm:pb-0">{cta}</div>
         </div>
 
         <div className="absolute bottom-0 left-0 h-0.5 bg-(--x-red)" style={{ width: `${p * 100}%` }} aria-hidden />
@@ -229,7 +191,7 @@ function CrewScene({ trees, onCreate, closed }: { trees: TreeSummary[]; onCreate
   );
 }
 
-export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props) {
+export function XmasLanding({ stats, phase, revealAt, serverNow, myTree }: Props) {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -270,11 +232,11 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
         </Link>
         {!closed &&
           (myTree ? (
-            <Link href={`/running/christmas/${myTree.id}`} className="xmas-ko border border-(--x-line) px-3 py-1.5 text-lg hover:border-(--x-ink)">
+            <Link href={`/running/christmas/${myTree.id}`} className="xmas-label border border-(--x-line) px-3 py-2 hover:border-(--x-ink)">
               내 트리 →
             </Link>
           ) : (
-            <button type="button" onClick={() => setModal("login")} className="xmas-ko cursor-pointer border border-(--x-line) px-3 py-1.5 text-lg hover:border-(--x-ink)">
+            <button type="button" onClick={() => setModal("login")} className="xmas-label cursor-pointer border border-(--x-line) px-3 py-2 hover:border-(--x-ink)">
               내 트리 열기
             </button>
           ))}
@@ -328,11 +290,11 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
               ) : isOpen ? (
                 <>
                   <span className="xmas-label text-(--x-gold)">Cards are open</span>
-                  <p className="xmas-ko text-5xl leading-none sm:text-7xl">카드가 열렸어요</p>
+                  <p className="xmas-display text-4xl sm:text-6xl">카드가 열렸어요</p>
                 </>
               ) : (
                 <>
-                  <span className="xmas-ko text-xl text-(--x-gold)">카드 오픈까지</span>
+                  <span className="xmas-label text-(--x-gold)">카드 오픈까지</span>
                   <Countdown revealAt={revealAt} now={now} />
                 </>
               )}
@@ -344,7 +306,7 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
                   ? "2026 TRI.BE-MAS는 끝났어요. 트리와 카드는 모두 지워졌습니다. 내년 겨울에 다시 만나요."
                   : isOpen
                     ? "트리에 달린 카드를 열어보세요. 트리와 카드는 12월 31일까지 볼 수 있어요."
-                    : "내 트리를 심고, 크루원 트리에 카드를 달아주세요. 카드 내용은 12월 25일 0시에 열립니다."}
+                    : "내 트리를 심고 링크를 공유해 카드를 받아보세요. 카드 내용은 12월 25일 0시에 열립니다."}
               </p>
               {!closed && (
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -357,8 +319,8 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
                       내 트리 만들기
                     </button>
                   )}
-                  <a href="#crew" className={BTN_GHOST}>
-                    트리 구경하기 ↓
+                  <a href="#how" className={BTN_GHOST}>
+                    어떻게 하나요 ↓
                   </a>
                 </div>
               )}
@@ -377,7 +339,20 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
             </div>
           </div>
 
-          <CrewScene trees={trees} onCreate={() => setModal("create")} closed={closed} />
+          <DemoScene
+            stats={stats}
+            cta={
+              myTree ? (
+                <Link href={`/running/christmas/${myTree.id}`} className={BTN_PRIMARY}>
+                  내 트리 가기
+                </Link>
+              ) : (
+                <button type="button" onClick={() => setModal("create")} className={BTN_PRIMARY}>
+                  내 트리 만들기
+                </button>
+              )
+            }
+          />
 
           {/* 순서 안내 */}
           <section className="relative z-10 border-t border-(--x-line) px-5 py-20 sm:px-10 sm:py-28">
@@ -386,61 +361,17 @@ export function XmasLanding({ trees, phase, revealAt, serverNow, myTree }: Props
             </h2>
             <div className="grid gap-px bg-(--x-line) sm:grid-cols-3">
               {[
-                ["01", "트리 심기", "이름과 비밀번호 숫자 4자리로 내 트리를 만들어요. 트리 색, 전구, 꼭대기 장식을 고르면 크루 트리에 내 오너먼트가 걸립니다."],
-                ["02", "카드 달기", "크루원 트리에 가서 오너먼트를 고르고 카드를 써요. 한 트리에 한 장. 누가 달았는지는 보이지만, 내용은 25일까지 아무도 볼 수 없어요."],
-                ["03", "12.25 오픈", "크리스마스 0시에 모든 카드가 크루 모두에게 열려요. 트리와 카드는 12월 31일까지 보관되고, 그 뒤에는 모두 지워집니다."],
+                ["01", "트리 심기", "이름과 비밀번호 숫자 4자리로 내 트리를 만들어요. 트리 색, 전구, 꼭대기 장식을 고를 수 있어요."],
+                ["02", "링크 공유", "내 트리 링크를 인스타 스토리나 단톡방에 올려요. 링크를 받은 사람이 오너먼트를 골라 카드를 한 장씩 달아줍니다. 내용은 25일까지 아무도 볼 수 없어요."],
+                ["03", "12.25 오픈", "크리스마스 0시에 카드가 열려요. 받은 카드와 트리를 예쁜 이미지로 저장해 공유할 수 있어요. 12월 31일까지 보관되고, 그 뒤에는 모두 지워집니다."],
               ].map(([num, title, body], i) => (
                 <div key={num} className="xmas-reveal flex flex-col gap-4 bg-(--x-bg) p-6 sm:p-8" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
                   <span className="xmas-display xmas-outline text-7xl">{num}</span>
-                  <h3 className="xmas-ko text-3xl leading-none">{title}</h3>
+                  <h3 className="text-xl font-extrabold">{title}</h3>
                   <p className="text-sm leading-relaxed text-(--x-muted)">{body}</p>
                 </div>
               ))}
             </div>
-          </section>
-
-          {/* 모든 트리 */}
-          <section className="relative z-10 border-t border-(--x-line) px-5 py-20 sm:px-10 sm:py-28">
-            <div className="xmas-reveal mb-10 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="xmas-display text-6xl sm:text-8xl">
-                All <span className="xmas-serif text-(--x-red)">trees</span>
-                <sup className="xmas-label ml-2 align-super text-(--x-muted)">({trees.length})</sup>
-              </h2>
-              {!myTree && (
-                <button type="button" onClick={() => setModal("create")} className={BTN_GHOST}>
-                  + 내 트리 만들기
-                </button>
-              )}
-            </div>
-
-            {trees.length === 0 ? (
-              <p className="xmas-reveal border border-(--x-line) px-4 py-14 text-center text-sm text-(--x-muted)">
-                아직 심어진 트리가 없어요. 첫 번째 트리의 주인이 되어보세요.
-              </p>
-            ) : (
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-                {trees.map((t, i) => (
-                  <li key={t.id} className="xmas-reveal" style={{ "--d": `${(i % 5) * 70}ms` } as React.CSSProperties}>
-                    <Link
-                      href={`/running/christmas/${t.id}`}
-                      className="group flex h-full flex-col border border-(--x-line) bg-(--x-bg-2)/60 p-3 transition-all duration-300 hover:-translate-y-1 hover:border-(--x-ink) sm:p-4"
-                    >
-                      <TreeArt
-                        look={t}
-                        ornaments={t.cardOrnaments.map((kind, k) => ({ id: `${t.id}-${k}`, kind }))}
-                        className="xmas-still h-auto w-full transition-transform duration-500 group-hover:scale-105"
-                        title={`${t.name}의 트리`}
-                      />
-                      <span className="mt-3 flex items-baseline justify-between gap-2">
-                        <span className="xmas-ko truncate text-2xl leading-tight">{t.name}</span>
-                        <span className="xmas-label shrink-0 text-(--x-muted)">{t.cardCount} cards</span>
-                      </span>
-                      {t.greeting && <span className="xmas-hand mt-1 line-clamp-2 text-lg leading-tight text-(--x-muted)">“{t.greeting}”</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
         </>
       )}

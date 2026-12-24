@@ -17,10 +17,8 @@
   overflow-x: clip;
 }
 
-/* 영문은 브리콜라주, 한글은 카페24 동동으로 떨어진다(브리콜라주에 한글 글리프가 없음). */
 .xmas-display {
-  font-family: var(--font-bricolage), var(--font-xmas-ko), var(--font-pretendard), sans-serif;
-  font-synthesis: none;
+  font-family: var(--font-bricolage), var(--font-pretendard), sans-serif;
   font-variation-settings: "wdth" 75, "opsz" 96;
   font-weight: 800;
   text-transform: uppercase;
@@ -36,13 +34,6 @@
 }
 .xmas-hand {
   font-family: var(--font-xmas-hand), var(--font-pretendard), cursive;
-}
-/* 한글 제목·버튼 — 카페24 동동. 한 굵기뿐이라 가짜 굵기를 만들지 않는다. */
-.xmas-ko {
-  font-family: var(--font-xmas-ko), var(--font-pretendard), sans-serif;
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0.01em;
 }
 .xmas-label {
   font-size: 11px;

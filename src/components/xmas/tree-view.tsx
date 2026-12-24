@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AUTHOR_MAX, CARD_BODY_MAX, type OrnamentKind, type XmasPhase } from "@/lib/xmas/constants";
@@ -12,6 +12,8 @@ import { OrnamentPicker } from "@/components/xmas/look-fields";
 import { BTN_GHOST, BTN_PRIMARY, ErrorLine, FieldLabel, XmasModal } from "@/components/xmas/modal";
 import { OrnamentIcon } from "@/components/xmas/ornament";
 import { EditTreeModal, LoginModal } from "@/components/xmas/owner-modals";
+import { ShareModal } from "@/components/xmas/share-modal";
+import { renderCardStory, renderTreeStory } from "@/components/xmas/story-image";
 import { Snow } from "@/components/xmas/snow";
 import { TreeArt } from "@/components/xmas/tree-art";
 
@@ -132,10 +134,12 @@ function CardModal({
   isOwner,
   onClose,
   onDeleted,
+  onShare,
 }: {
   card: CardView;
   treeName: string;
   isOwner: boolean;
+  onShare: () => void;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -163,13 +167,15 @@ function CardModal({
             <p className="xmas-hand min-h-32 text-[26px] leading-8 break-words whitespace-pre-wrap">{card.body}</p>
             <p className="mt-6 flex items-center justify-end gap-2 text-right">
               <span className="xmas-hand text-2xl">From. {card.authorName}</span>
-              <OrnamentIcon kind={card.ornament} size={28} />
+              <span data-xmas-card-icon className="inline-flex">
+                <OrnamentIcon kind={card.ornament} size={28} />
+              </span>
             </p>
           </div>
         ) : (
           <div className="flex w-full flex-col items-center gap-3 border border-dashed border-(--x-line) px-6 py-10 text-center">
             <OrnamentIcon kind={card.ornament} size={64} />
-            <p className="xmas-ko text-3xl">From. {card.authorName}</p>
+            <p className="text-lg font-extrabold">From. {card.authorName}</p>
             <p className="text-sm leading-relaxed text-(--x-muted)">
               12월 25일 0시에 열려요.
               <span className="block text-xs text-(--x-faint)">그 전에는 트리 주인도 읽을 수 없어요.</span>
@@ -178,6 +184,12 @@ function CardModal({
         )}
 
         <ErrorLine>{error}</ErrorLine>
+
+        {card.body !== null && (
+          <button type="button" onClick={onShare} className={`${BTN_GHOST} w-full py-2.5`}>
+            이 카드 이미지로 공유
+          </button>
+        )}
 
         {isOwner &&
           (confirm ? (
@@ -204,10 +216,14 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
   const router = useRouter();
   const now = useNow(serverNow);
   const [modal, setModal] = useState<null | "write" | "login" | "edit">(null);
+  const treeBoxRef = useRef<HTMLDivElement>(null);
+  // 공유 창: "tree"면 트리 이미지, 그 외 문자열이면 그 id의 카드 이미지
+  const [shareTarget, setShareTarget] = useState<null | "tree" | string>(null);
+  const [shareUrl, setShareUrl] = useState("");
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [newCardId, setNewCardId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ key: number; text: string } | null>(
-    justCreated ? { key: 0, text: "트리를 심었어요. 링크를 크루에 공유해보세요." } : null,
+    justCreated ? { key: 0, text: "트리를 심었어요. 링크를 공유해보세요." } : null,
   );
 
   const revealed = phase === "open";
@@ -225,20 +241,47 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
     return () => window.clearTimeout(id);
   }, [expired, router]);
 
-  async function share() {
-    const url = `${window.location.origin}/running/christmas/${tree.id}`;
-    const text = `${tree.name}의 크리스마스 트리에 카드를 달아주세요`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "TRI.BE-MAS", text, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      showToast("링크를 복사했어요.");
-    } catch {
-      // 공유 창을 그냥 닫은 경우 — 아무것도 하지 않는다.
-    }
+  function openShare(target: "tree" | string) {
+    setShareUrl(`${window.location.origin}/running/christmas/${tree.id}`);
+    setShareTarget(target);
   }
+  const share = () => openShare("tree");
+
+  // 트리를 막 심었으면 공유 창을 바로 띄워 링크를 알리게 한다.
+  useEffect(() => {
+    if (!justCreated) return;
+    const id = window.setTimeout(() => {
+      setShareUrl(`${window.location.origin}/running/christmas/${tree.id}`);
+      setShareTarget("tree");
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, [justCreated, tree.id]);
+
+  const showResult = revealed && tree.cards.length > 0;
+  const shareCard = shareTarget && shareTarget !== "tree" ? (tree.cards.find((c) => c.id === shareTarget) ?? null) : null;
+
+  const renderShareImage = useCallback(async () => {
+    const svg = treeBoxRef.current?.querySelector("svg") ?? null;
+    const root = treeBoxRef.current?.closest<HTMLElement>(".xmas-root") ?? null;
+    if (!svg || !root) throw new Error("tree not ready");
+    if (shareCard && shareCard.body !== null) {
+      return renderCardStory({
+        root,
+        treeName: tree.name,
+        author: shareCard.authorName,
+        body: shareCard.body,
+        ornamentSvg: document.querySelector<SVGSVGElement>("[data-xmas-card-icon] svg"),
+      });
+    }
+    return renderTreeStory({
+      svg,
+      root,
+      name: tree.name,
+      mode: showResult ? "result" : "ask",
+      cardCount: tree.cards.length,
+      senders: tree.cards.map((c) => c.authorName),
+    });
+  }, [shareCard, showResult, tree.name, tree.cards]);
 
   async function logout() {
     await xmasFetch("/api/xmas/logout", "POST");
@@ -257,15 +300,15 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
 
       <header className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
         <Link href="/running/christmas" className="xmas-label border border-(--x-line) px-3 py-2 hover:border-(--x-ink)">
-          ← Crew tree
+          ← TRI.BE-MAS
         </Link>
         {isOwner ? (
-          <button type="button" onClick={logout} className="xmas-ko cursor-pointer text-lg text-(--x-muted) hover:text-(--x-ink)">
+          <button type="button" onClick={logout} className="xmas-label cursor-pointer text-(--x-faint) hover:text-(--x-ink)">
             나가기
           </button>
         ) : (
           !closed && (
-            <button type="button" onClick={() => setModal("login")} className="xmas-ko cursor-pointer text-lg text-(--x-muted) hover:text-(--x-ink)">
+            <button type="button" onClick={() => setModal("login")} className="xmas-label cursor-pointer text-(--x-faint) hover:text-(--x-ink)">
               내 트리 열기
             </button>
           )
@@ -275,17 +318,17 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
       <main className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 pt-8 sm:pt-10 lg:flex-row lg:items-start lg:gap-12">
         <div className="flex w-full flex-col items-center text-center lg:sticky lg:top-10 lg:w-[46%]">
           <span className="xmas-label xmas-rise text-(--x-red)">{isOwner ? "My tree" : "Tree of"}</span>
-          <h1 className="xmas-ko xmas-rise mt-1 text-6xl leading-none break-all sm:text-8xl" style={{ animationDelay: "80ms" }}>
+          <h1 className="xmas-rise mt-1 text-5xl leading-none font-black tracking-tight break-all sm:text-7xl" style={{ animationDelay: "80ms" }}>
             {tree.name}
             <span className="xmas-serif ml-1 text-[0.6em] text-(--x-gold)">’s tree</span>
           </h1>
           {tree.greeting && (
-            <p className="xmas-hand xmas-rise mt-3 max-w-sm text-2xl leading-tight text-(--x-muted)" style={{ animationDelay: "160ms" }}>
+            <p className="xmas-rise mt-3 max-w-sm text-[16px] leading-snug text-(--x-muted)" style={{ animationDelay: "160ms" }}>
               “{tree.greeting}”
             </p>
           )}
 
-          <div className="relative mt-4 w-full max-w-[420px]">
+          <div ref={treeBoxRef} className="relative mt-4 w-full max-w-[420px]">
             <TreeArt
               look={tree}
               ornaments={tree.cards.map((c) => ({ id: c.id, kind: c.ornament, label: `${c.authorName}의 카드` }))}
@@ -318,9 +361,9 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
         <div className="mt-10 flex w-full flex-col gap-6 lg:mt-24 lg:w-[54%]">
           {tree.cards.length === 0 ? (
             <div className="border border-dashed border-(--x-line) px-5 py-10 text-center">
-              <p className="xmas-ko text-3xl">아직 카드가 없어요</p>
+              <p className="text-lg font-extrabold">아직 카드가 없어요</p>
               <p className="mt-1 text-sm text-(--x-muted)">
-                {isOwner ? "링크를 크루에 공유해서 카드를 받아보세요." : `${tree.name}님에게 첫 번째 카드를 달아주세요.`}
+                {isOwner ? "공유 버튼으로 링크를 보내 카드를 받아보세요." : `${tree.name}님에게 첫 번째 카드를 달아주세요.`}
               </p>
             </div>
           ) : revealed ? (
@@ -358,7 +401,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
                     <button
                       type="button"
                       onClick={() => setOpenCardId(c.id)}
-                      className="xmas-ko flex cursor-pointer items-center gap-2 border border-(--x-line) py-1 pr-3 pl-2 text-xl hover:border-(--x-ink)"
+                      className="flex cursor-pointer items-center gap-2 border border-(--x-line) py-1.5 pr-3 pl-2 text-sm font-bold hover:border-(--x-ink)"
                     >
                       <OrnamentIcon kind={c.ornament} size={22} />
                       {c.authorName}
@@ -374,7 +417,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
 
           {isOwner && !closed && (
             <div className="flex flex-col gap-2 border border-(--x-line) bg-(--x-bg-2)/70 p-4">
-              <span className="xmas-ko text-xl text-(--x-gold)">내 트리</span>
+              <span className="xmas-label text-(--x-gold)">내 트리</span>
               <p className="text-sm text-(--x-muted)">
                 {revealed ? "오너먼트를 누르면 카드를 읽을 수 있어요." : "카드는 25일 0시에 열려요. 그때까지 링크를 공유해 카드를 모아보세요."}
               </p>
@@ -383,7 +426,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
                   트리 꾸미기
                 </button>
                 <button type="button" onClick={share} className={`${BTN_GHOST} flex-1 py-2.5`}>
-                  링크 공유
+                  {showResult ? "결과 공유" : "스토리·링크 공유"}
                 </button>
               </div>
             </div>
@@ -398,7 +441,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
             <button type="button" onClick={() => setModal("write")} disabled={full || alreadyWrote} className={`${BTN_PRIMARY} flex-1`}>
               {alreadyWrote ? "카드를 달았어요" : full ? "카드가 가득 찼어요" : "카드 달기"}
             </button>
-            <button type="button" onClick={share} className={`${BTN_GHOST} bg-(--x-bg)`} aria-label="링크 공유">
+            <button type="button" onClick={share} className={`${BTN_GHOST} bg-(--x-bg)`} aria-label="공유">
               공유
             </button>
           </div>
@@ -409,7 +452,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
         <div
           key={toast.key}
           role="status"
-          className="xmas-ko xmas-toast pointer-events-none fixed bottom-28 left-1/2 z-50 w-max max-w-[90vw] bg-(--x-ink) px-4 py-2 text-center text-xl text-(--x-bg)"
+          className="xmas-toast pointer-events-none fixed bottom-28 left-1/2 z-50 w-max max-w-[90vw] bg-(--x-ink) px-4 py-2.5 text-center text-sm font-bold text-(--x-bg)"
         >
           {toast.text}
         </div>
@@ -439,6 +482,18 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
           }}
         />
       )}
+      {shareTarget && (
+        <ShareModal
+          title={shareCard ? "카드 공유하기" : showResult ? "결과 공유하기" : "트리 공유하기"}
+          render={renderShareImage}
+          url={shareUrl}
+          shareText={
+            showResult ? `${tree.name}의 크리스마스 트리에 카드가 ${tree.cards.length}장 달렸어요` : `${tree.name}의 크리스마스 트리에 카드를 달아주세요`
+          }
+          fileName={shareCard ? "tribe-mas-card.png" : "tribe-mas-tree.png"}
+          onClose={() => setShareTarget(null)}
+        />
+      )}
       {modal === "edit" && (
         <EditTreeModal
           treeId={tree.id}
@@ -457,6 +512,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
           treeName={tree.name}
           isOwner={isOwner}
           onClose={() => setOpenCardId(null)}
+          onShare={() => openShare(openCard.id)}
           onDeleted={() => {
             setOpenCardId(null);
             showToast("카드를 뗐어요.");

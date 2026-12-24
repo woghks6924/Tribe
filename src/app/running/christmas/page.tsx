@@ -1,5 +1,6 @@
 import { getCurrentXmasOwner } from "@/lib/auth/xmas-session";
-import { getPhase, getRevealAt, getTreeSummaries } from "@/lib/xmas/server";
+import { prisma } from "@/lib/prisma";
+import { getPhase, getRevealAt } from "@/lib/xmas/server";
 import { XmasLanding } from "@/components/xmas/landing";
 
 export const dynamic = "force-dynamic";
@@ -7,20 +8,25 @@ export const dynamic = "force-dynamic";
 export default async function XmasPage() {
   const now = new Date();
   const phase = getPhase(now);
-  // 닫힌 뒤에는 데이터를 읽지 않는다(크론이 지우기 전이라도 노출하지 않음).
-  const [trees, session] = await Promise.all([
-    phase === "closed" ? Promise.resolve([]) : getTreeSummaries(),
-    getCurrentXmasOwner(),
-  ]);
-  const myTree = session ? (trees.find((t) => t.id === session.sub) ?? null) : null;
+  const session = await getCurrentXmasOwner();
+  // 트리 목록은 보여주지 않는다(트리는 주인이 공유한 링크로만 찾아간다) — 숫자만 센다.
+  // 닫힌 뒤에는 아무것도 읽지 않는다.
+  const [trees, cards, myTree] =
+    phase === "closed"
+      ? [0, 0, null]
+      : await Promise.all([
+          prisma.xmasTree.count(),
+          prisma.xmasCard.count(),
+          session ? prisma.xmasTree.findUnique({ where: { id: session.sub }, select: { id: true, name: true } }) : null,
+        ]);
 
   return (
     <XmasLanding
-      trees={trees}
+      stats={{ trees, cards }}
       phase={phase}
       revealAt={getRevealAt().getTime()}
       serverNow={now.getTime()}
-      myTree={myTree ? { id: myTree.id, name: myTree.name } : null}
+      myTree={myTree}
     />
   );
 }
