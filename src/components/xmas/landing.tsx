@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { OrnamentKind, XmasPhase } from "@/lib/xmas/constants";
+import { FindTree } from "@/components/xmas/find-tree";
 import { pad2, splitCountdown, useNow, useRevealOnScroll, useScrollFrame } from "@/components/xmas/hooks";
 import { BTN_GHOST, BTN_PRIMARY } from "@/components/xmas/modal";
 import { OrnamentIcon } from "@/components/xmas/ornament";
@@ -319,8 +320,8 @@ export function XmasLanding({ stats, phase, revealAt, serverNow, myTree }: Props
                       내 트리 만들기
                     </button>
                   )}
-                  <a href="#how" className={BTN_GHOST}>
-                    어떻게 하나요 ↓
+                  <a href="#find" className={BTN_GHOST}>
+                    트리 찾기 ↓
                   </a>
                 </div>
               )}
@@ -338,6 +339,8 @@ export function XmasLanding({ stats, phase, revealAt, serverNow, myTree }: Props
               <span className="pr-4 whitespace-pre">{marquee.repeat(3)}</span>
             </div>
           </div>
+
+          <FindTree myTreeId={myTree?.id ?? null} />
 
           <DemoScene
             stats={stats}

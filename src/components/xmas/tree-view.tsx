@@ -12,6 +12,7 @@ import { OrnamentPicker } from "@/components/xmas/look-fields";
 import { BTN_GHOST, BTN_PRIMARY, ErrorLine, FieldLabel, XmasModal } from "@/components/xmas/modal";
 import { OrnamentIcon } from "@/components/xmas/ornament";
 import { EditTreeModal, LoginModal } from "@/components/xmas/owner-modals";
+import { rememberTree } from "@/components/xmas/recent";
 import { ShareModal } from "@/components/xmas/share-modal";
 import { renderCardStory, renderTreeStory } from "@/components/xmas/story-image";
 import { Snow } from "@/components/xmas/snow";
@@ -299,6 +300,11 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
   const t = splitCountdown(revealAt - now);
 
   const showToast = (text: string) => setToast({ key: Date.now(), text });
+
+  // 들른 트리를 이 브라우저에 기억해 둔다(첫 화면의 '최근 들른 트리').
+  useEffect(() => {
+    rememberTree({ id: tree.id, name: tree.name });
+  }, [tree.id, tree.name]);
 
   const expired = phase === "before" && now >= revealAt;
   useEffect(() => {
