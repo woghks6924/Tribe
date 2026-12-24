@@ -71,6 +71,6 @@ export function ErrorLine({ children }: { children: React.ReactNode }) {
 }
 
 export const BTN_PRIMARY =
-  "inline-flex cursor-pointer items-center justify-center gap-2 bg-(--x-ink) px-5 py-3.5 text-sm font-bold tracking-[0.08em] text-(--x-bg) uppercase transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-2 bg-(--x-ink) px-5 py-3.5 text-sm font-bold tracking-[0.08em] text-(--x-bg)! uppercase transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50";
 export const BTN_GHOST =
   "inline-flex cursor-pointer items-center justify-center gap-2 border border-(--x-line) px-5 py-3.5 text-sm font-bold tracking-[0.08em] text-(--x-ink) uppercase transition-colors duration-200 hover:border-(--x-ink) disabled:cursor-not-allowed disabled:opacity-50";
