@@ -88,7 +88,7 @@ export function CreateTreeModal({ onClose, onSwitchToLogin }: { onClose: () => v
         <ErrorLine>{error}</ErrorLine>
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           <button type="submit" disabled={busy} className={`${BTN_PRIMARY} flex-1`}>
-            {busy ? "심는 중…" : "트리 심기"}
+            {busy ? "만드는 중…" : "트리 만들기"}
           </button>
           <button type="button" onClick={onSwitchToLogin} className={`${BTN_GHOST} flex-1`}>
             이미 만들었어요

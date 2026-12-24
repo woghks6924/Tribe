@@ -138,7 +138,7 @@ function DemoScene({ stats, cta }: { stats: { trees: number; cards: number }; ct
   const lit = clamp01(p / 0.4);
   const shown = clamp01((p - 0.28) / 0.5);
   const step = p < 0.3 ? 0 : p < 0.72 ? 1 : 2;
-  const steps = ["트리를 심고", "링크를 공유하면", "카드가 달려요"];
+  const steps = ["트리를 만들고", "링크를 공유하면", "카드가 달려요"];
 
   return (
     <section ref={sceneRef} id="how" className="relative h-[240svh]">
@@ -306,7 +306,7 @@ export function XmasLanding({ stats, phase, revealAt, serverNow, myTree }: Props
                   ? "2026 TRI.BE-MAS는 끝났어요. 트리와 카드는 모두 지워졌습니다. 내년 겨울에 다시 만나요."
                   : isOpen
                     ? "트리에 달린 카드를 열어보세요. 트리와 카드는 12월 31일까지 볼 수 있어요."
-                    : "내 트리를 심고 링크를 공유해 카드를 받아보세요. 카드 내용은 12월 25일 0시에 열립니다."}
+                    : "내 트리를 만들고 링크를 공유해 카드를 받아보세요. 카드 내용은 12월 25일 0시에 열립니다."}
               </p>
               {!closed && (
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -361,7 +361,7 @@ export function XmasLanding({ stats, phase, revealAt, serverNow, myTree }: Props
             </h2>
             <div className="grid gap-px bg-(--x-line) sm:grid-cols-3">
               {[
-                ["01", "트리 심기", "이름과 비밀번호 숫자 4자리로 내 트리를 만들어요. 트리 색, 전구, 꼭대기 장식을 고를 수 있어요."],
+                ["01", "트리 만들기", "이름과 비밀번호 숫자 4자리로 내 트리를 만들어요. 트리 색, 전구, 꼭대기 장식을 고를 수 있어요."],
                 ["02", "링크 공유", "내 트리 링크를 인스타 스토리나 단톡방에 올려요. 링크를 받은 사람이 오너먼트를 골라 카드를 한 장씩 달아줍니다. 내용은 25일까지 아무도 볼 수 없어요."],
                 ["03", "12.25 오픈", "크리스마스 0시에 카드가 열려요. 받은 카드와 트리를 예쁜 이미지로 저장해 공유할 수 있어요. 12월 31일까지 보관되고, 그 뒤에는 모두 지워집니다."],
               ].map(([num, title, body], i) => (
