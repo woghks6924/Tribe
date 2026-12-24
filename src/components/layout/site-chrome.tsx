@@ -22,7 +22,11 @@ export function SiteChrome({
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
   const isStandaloneTool =
-    pathname.startsWith("/wod-admin") || pathname.startsWith("/wod-display") || pathname.startsWith("/race");
+    pathname.startsWith("/wod-admin") ||
+    pathname.startsWith("/wod-display") ||
+    pathname.startsWith("/race") ||
+    // 작가 포트폴리오는 쇼핑몰과 별개의 사이트처럼 보이도록 자체 내비게이션만 쓴다.
+    pathname.startsWith("/hwanb");
   // 러닝 신청 공지는 쇼핑몰 내비게이션 없이 공지만 딱 보이는 독립 페이지로 노출한다.
   const isMinimalChrome = pathname.startsWith("/running");
 

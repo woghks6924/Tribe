@@ -770,3 +770,140 @@ model RaceConfig {
 
   updatedAt DateTime @updatedAt
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작가 포트폴리오(/hwanb) — 스포츠·웨딩·행사 사진, 가격표, 문의, 촬영 스케줄.
+// 쇼핑몰/스튜디오와 독립된 섹션이라 모델 이름을 모두 Folio 접두어로 묶는다.
+// ─────────────────────────────────────────────────────────────────────────────
+enum FolioCategory {
+  SPORTS
+  WEDDING
+  EVENTS
+}
+
+enum FolioPriceLayout {
+  CARDS // 패키지 카드 (이름·가격·구성)
+  TABLE // 단가표 (details의 "항목: 값" 줄이 열이 된다)
+  LIST // 옵션 목록 (이름 — 가격)
+  NOTES // 안내 문구 목록
+}
+
+enum FolioInquiryStatus {
+  NEW
+  REPLIED
+  BOOKED
+  CLOSED
+}
+
+enum FolioScheduleStatus {
+  TENTATIVE
+  CONFIRMED
+  DONE
+  CANCELLED
+}
+
+model FolioPhoto {
+  id       String        @id @default(cuid())
+  category FolioCategory
+  album    String        @default("") // 카테고리 안 필터 (예: 스냅, 야외촬영, 기업, 웰니스)
+  title    String        @default("")
+  imageUrl String // /hwanb/... 정적 파일 또는 Supabase Storage URL
+  width    Int
+  height   Int
+
+  hero      Boolean @default(false) // 메인 첫 화면 슬라이드
+  featured  Boolean @default(false) // 메인 스크롤 구간에 노출
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, sortOrder])
+}
+
+model FolioPriceSection {
+  id       String           @id @default(cuid())
+  category FolioCategory
+  tab      String           @default("") // 카테고리 안 탭 (예: 서브스냅, 야외스냅). 비우면 모든 탭에 노출
+  heading  String
+  note     String           @default("")
+  layout   FolioPriceLayout @default(CARDS)
+
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  rows FolioPriceRow[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, sortOrder])
+}
+
+model FolioPriceRow {
+  id        String            @id @default(cuid())
+  sectionId String
+  section   FolioPriceSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  name          String
+  price         String @default("") // 표시 그대로의 문자열 (예: "300,000원", "+80,000원", "문의")
+  originalPrice String @default("") // 할인 전 가격. 있으면 취소선으로 표시
+  details       String @default("") // 줄바꿈으로 구분. "항목: 값" 형태면 항목/값으로 나눠 표시
+  sortOrder     Int    @default(0)
+
+  @@index([sectionId])
+}
+
+model FolioInquiry {
+  id        String             @id @default(cuid())
+  category  FolioCategory?
+  name      String
+  contact   String // 인스타그램 ID, 전화번호 또는 이메일
+  shootDate String? // 희망 촬영일 (자유 입력)
+  message   String
+  channel   String             @default("") // 방문자가 고른 전송 방법 (dm / mail)
+  status    FolioInquiryStatus @default(NEW)
+
+  createdAt DateTime @default(now())
+}
+
+model FolioSchedule {
+  id        String              @id @default(cuid())
+  date      DateTime            @db.Date
+  startTime String? // "HH:MM"
+  endTime   String?
+  title     String
+  category  FolioCategory?
+  client    String?
+  location  String?
+  status    FolioScheduleStatus @default(TENTATIVE)
+  memo      String?
+  inquiryId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+}
+
+// 항상 단일 행(singleton).
+model FolioSettings {
+  id String @id @default("singleton")
+
+  artistName      String @default("HWAN.B")
+  tagline         String @default("운동하는 사람, 결혼하는 두 사람, 모여 있는 사람들.\n움직이는 순간을 찍습니다.")
+  intro           String @default("러닝 클래스와 체육관, 예식장, 브랜드 행사장.\n사람들이 가장 자기답게 움직이는 자리에서 찍습니다.")
+  heroVideoUrl    String @default("") // 넣으면 메인 첫 화면이 사진 슬라이드 대신 영상으로 재생된다
+  instagramHandle String @default("hwan.b_pic")
+  email           String @default("woghks6924@naver.com")
+  kakaoUrl        String @default("http://pf.kakao.com/_xjHWxoxj/chat") // 웨딩 문의용 카카오톡 채널
+  weddingInstagramHandle String @default("leflou.snap")
+  clients         String @default("AWS\nPRESS PLAY Listening Party\nSWEATIE × BIKUS\nULULU YOGA")
+
+  sportsBlurb  String @default("러닝 클래스, 트레이닝 세션, 스포츠 브랜드 행사. 땀과 호흡이 보이는 거리에서 찍습니다.")
+  weddingBlurb String @default("빛이 스며드는 찰나와 두 사람만의 표정을, 필름 같은 온도로 기록합니다. 르플루스냅(leflou)의 서브스냅과 야외스냅입니다.")
+  eventsBlurb  String @default("기업 행사, 브랜드 런칭, 웰니스 클래스. 현장의 공기와 참가자의 표정을 함께 남깁니다.")
+
+  updatedAt DateTime @updatedAt
+}

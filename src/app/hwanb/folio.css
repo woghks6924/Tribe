@@ -1,0 +1,426 @@
+/* 작가 포트폴리오(/hwanb) 전용 스타일. 쇼핑몰 테마 토큰과 섞이지 않도록 .folio-root 아래로만 건다. */
+.folio-root {
+  --folio-black: #000000;
+  --folio-white: #ffffff;
+  --folio-cobalt: #1a2bd0; /* 스포츠: 체육관 네온 아래의 파랑 */
+  --folio-paper: #f7f4ef; /* 웨딩: 르플루스냅 종이색 그대로 */
+  --folio-umber: #2b2620; /* 웨딩 글자색 */
+  --folio-marquee: #a8160f; /* 행사: 극장 간판의 붉은색 */
+  --folio-cream: #fff1dc;
+
+  font-family: var(--font-paperlogy), var(--font-pretendard), sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 화면 톤: 페이지(또는 메인의 스크롤 구간)마다 배경·글자색 한 쌍을 정한다. */
+.folio-tone {
+  --bg: var(--folio-black);
+  --fg: var(--folio-white);
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
+}
+.folio-tone[data-tone="sports"] {
+  --bg: var(--folio-cobalt);
+  --fg: var(--folio-white);
+}
+.folio-tone[data-tone="wedding"] {
+  --bg: var(--folio-paper);
+  --fg: var(--folio-umber);
+}
+.folio-tone[data-tone="events"] {
+  --bg: var(--folio-marquee);
+  --fg: var(--folio-cream);
+}
+.folio-tone[data-tone="light"] {
+  --bg: var(--folio-white);
+  --fg: var(--folio-black);
+}
+
+.folio-serif {
+  font-family: var(--font-maru), var(--font-paperlogy), serif;
+}
+
+.folio-root :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* 버튼: 현재 글자색으로 테두리, 누르면 반전 */
+.folio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid currentColor;
+  padding: 0.95rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.folio-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+.folio-btn-solid {
+  background: var(--fg);
+  color: var(--bg);
+}
+.folio-btn-solid:hover {
+  background: transparent;
+  color: var(--fg);
+}
+.folio-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.folio-link {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+}
+.folio-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ───────── 메인: 첫 화면 ───────── */
+.fh-hero {
+  --p: 0;
+  --it: 13;
+  --ir: 5;
+  --ib: 13;
+  --il: 54;
+  position: relative;
+  height: 230svh;
+}
+.fh-hero-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.fh-hero-media {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--p) * var(--it) * 1%) calc(var(--p) * var(--ir) * 1%) calc(var(--p) * var(--ib) * 1%)
+      calc(var(--p) * var(--il) * 1%)
+  );
+  will-change: clip-path;
+}
+.fh-hero-media > * {
+  transform: scale(calc(1.14 - var(--p) * 0.14));
+  will-change: transform;
+}
+.fh-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.08) 50%, rgb(0 0 0 / 0.5));
+  opacity: calc(1 - var(--p));
+}
+.fh-hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.fh-hero-slide[data-on="true"] {
+  opacity: 1;
+}
+.fh-hero-name {
+  position: absolute;
+  left: 4vw;
+  bottom: 5svh;
+  margin: 0;
+  font-size: clamp(4.25rem, 19.5vw, 21rem);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: #fff;
+  mix-blend-mode: difference;
+  transform-origin: left bottom;
+  transform: translate3d(0, calc(var(--p) * -47svh), 0) scale(calc(1 - var(--p) * 0.56));
+  will-change: transform;
+}
+.fh-hero-tag {
+  position: absolute;
+  right: 4vw;
+  top: 14svh;
+  max-width: 22rem;
+  text-align: right;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #fff;
+  opacity: calc(1 - var(--p) * 3.5);
+}
+.fh-hero-intro {
+  position: absolute;
+  left: 4vw;
+  bottom: 13svh;
+  width: 44vw;
+  opacity: calc((var(--p) - 0.55) * 3.2);
+  transform: translate3d(0, calc((1 - var(--p)) * 5svh), 0);
+}
+.fh-hero-cue {
+  position: absolute;
+  right: 4vw;
+  bottom: 5svh;
+  color: #fff;
+  font-size: 0.875rem;
+  opacity: calc(1 - var(--p) * 6);
+}
+@media (max-width: 767px) {
+  .fh-hero {
+    --it: 11;
+    --ir: 6;
+    --ib: 47;
+    --il: 6;
+  }
+  .fh-hero-name {
+    left: 6vw;
+    bottom: 13svh;
+    font-size: 19.5vw;
+    transform: translate3d(0, calc(var(--p) * -25svh), 0) scale(calc(1 - var(--p) * 0.45));
+  }
+  .fh-hero-tag {
+    top: auto;
+    right: 6vw;
+    left: 6vw;
+    bottom: 3.5svh;
+    max-width: none;
+    text-align: left;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .fh-hero-intro {
+    left: 6vw;
+    width: 88vw;
+    bottom: 6svh;
+  }
+  .fh-hero-cue {
+    display: none;
+  }
+}
+
+/* ───────── 메인: 분야별 가로 스크롤 구간 ───────── */
+.fh-chapter {
+  --p: 0;
+  --travel: 0;
+  position: relative;
+  height: calc(100svh + var(--travel) * 1px);
+}
+.fh-chapter-sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding-bottom: 5svh;
+}
+.fh-chapter-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0 4vw 3.5svh;
+}
+.fh-chapter-title {
+  margin: 0;
+  font-size: clamp(3.5rem, 11vw, 11rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.fh-chapter-side {
+  max-width: 24rem;
+  padding-bottom: 0.6rem;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.fh-track {
+  display: flex;
+  width: max-content;
+  gap: 1.1vw;
+  padding: 0 4vw;
+  transform: translate3d(calc(var(--p) * var(--travel) * -1px), 0, 0);
+  will-change: transform;
+}
+.fh-frame {
+  position: relative;
+  height: 54svh;
+  flex: none;
+  overflow: hidden;
+}
+.fh-frame img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.fh-more {
+  display: flex;
+  height: 54svh;
+  width: min(70vw, 24rem);
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid currentColor;
+  padding: 1.5rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.fh-more:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+@media (max-width: 767px) {
+  .fh-chapter-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0 6vw 3svh;
+  }
+  .fh-chapter-title {
+    font-size: 21vw;
+  }
+  .fh-chapter-side {
+    padding-bottom: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .fh-track {
+    gap: 2.5vw;
+    padding: 0 6vw;
+  }
+  .fh-frame,
+  .fh-more {
+    height: 46svh;
+  }
+}
+
+/* 움직임을 줄이도록 설정한 방문자: 고정 구간 없이 일반 스크롤 + 손으로 넘기는 가로 목록 */
+@media (prefers-reduced-motion: reduce) {
+  .folio-tone {
+    transition: none;
+  }
+  .fh-hero {
+    height: auto;
+  }
+  .fh-hero-sticky {
+    position: relative;
+  }
+  .fh-hero-media,
+  .fh-hero-media > *,
+  .fh-hero-name,
+  .fh-hero-intro {
+    clip-path: none;
+    transform: none;
+  }
+  .fh-hero-intro {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    padding: 4rem 6vw;
+    opacity: 1;
+    background: #000;
+  }
+  .fh-hero-tag,
+  .fh-hero-cue {
+    opacity: 1;
+  }
+  .fh-hero-slide {
+    transition: none;
+  }
+  .fh-chapter {
+    height: auto;
+  }
+  .fh-chapter-sticky {
+    position: relative;
+    height: auto;
+    padding-top: 14svh;
+  }
+  .fh-chapter-sticky > .fh-track-scroll {
+    overflow-x: auto;
+  }
+  .fh-track {
+    transform: none;
+  }
+}
+
+/* ───────── 갤러리 ───────── */
+.fg-grid {
+  column-gap: 0.75rem;
+  columns: 2;
+}
+@media (min-width: 768px) {
+  .fg-grid {
+    columns: 3;
+    column-gap: 1rem;
+  }
+}
+@media (min-width: 1280px) {
+  .fg-grid {
+    columns: 4;
+  }
+}
+.fg-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  break-inside: avoid;
+  cursor: zoom-in;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+@media (min-width: 768px) {
+  .fg-item {
+    margin-bottom: 1rem;
+  }
+}
+.fg-item img {
+  display: block;
+  height: auto;
+  width: 100%;
+  transition: opacity 0.2s;
+}
+.fg-item:hover img {
+  opacity: 0.85;
+}
+
+/* ───────── 입력 ───────── */
+.folio-field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.8rem 0;
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  outline: none;
+}
+.folio-field::placeholder {
+  color: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+.folio-field:focus {
+  border-bottom-color: var(--fg);
+  box-shadow: 0 1px 0 0 var(--fg);
+}
+select.folio-field option {
+  color: #000;
+}

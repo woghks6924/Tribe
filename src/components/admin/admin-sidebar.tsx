@@ -20,6 +20,12 @@ const NAV_ITEMS = [
   { href: "/admin/studio-portfolio", label: "Studio Portfolio" },
   { href: "/admin/studio-inquiries", label: "Studio Inquiries" },
   { href: "/admin/settings", label: "Settings" },
+  // 작가 포트폴리오(/hwanb)
+  { href: "/admin/folio/photos", label: "작가 · 사진" },
+  { href: "/admin/folio/pricing", label: "작가 · 가격표" },
+  { href: "/admin/folio/inquiries", label: "작가 · 문의" },
+  { href: "/admin/folio/schedule", label: "작가 · 스케줄" },
+  { href: "/admin/folio/settings", label: "작가 · 설정" },
 ];
 
 export function AdminSidebar({ adminName }: { adminName: string }) {
