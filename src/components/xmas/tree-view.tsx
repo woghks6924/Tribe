@@ -220,6 +220,8 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
   // 공유 창: "tree"면 트리 이미지, 그 외 문자열이면 그 id의 카드 이미지
   const [shareTarget, setShareTarget] = useState<null | "tree" | string>(null);
   const [shareUrl, setShareUrl] = useState("");
+  // 트리를 막 만든 직후 자동으로 뜬 공유 창에만 '링크를 저장해 두세요' 안내를 붙인다.
+  const [shareNotice, setShareNotice] = useState(false);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [newCardId, setNewCardId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ key: number; text: string } | null>(
@@ -243,6 +245,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
 
   function openShare(target: "tree" | string) {
     setShareUrl(`${window.location.origin}/running/christmas/${tree.id}`);
+    setShareNotice(false);
     setShareTarget(target);
   }
   const share = () => openShare("tree");
@@ -252,6 +255,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
     if (!justCreated) return;
     const id = window.setTimeout(() => {
       setShareUrl(`${window.location.origin}/running/christmas/${tree.id}`);
+      setShareNotice(true);
       setShareTarget("tree");
     }, 1200);
     return () => window.clearTimeout(id);
@@ -491,6 +495,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
             showResult ? `${tree.name}의 크리스마스 트리에 카드가 ${tree.cards.length}장 달렸어요` : `${tree.name}의 크리스마스 트리에 카드를 달아주세요`
           }
           fileName={shareCard ? "tribe-mas-card.png" : "tribe-mas-tree.png"}
+          notice={shareNotice ? "이름과 비밀번호는 다시 찾을 수 없어요. 이 링크를 저장해 두세요." : undefined}
           onClose={() => setShareTarget(null)}
         />
       )}
