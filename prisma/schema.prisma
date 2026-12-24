@@ -805,6 +805,11 @@ model XmasCard {
   body       String // 최대 300자
   ornament   String
 
+  // 쓴 사람이 정한 카드 비밀번호(선택) — 나중에 어느 기기에서든 자기 카드를 지울 때 쓴다.
+  pinHash        String?
+  failedPinCount Int       @default(0)
+  pinLockedUntil DateTime?
+
   createdAt DateTime @default(now())
 
   @@index([treeId])
