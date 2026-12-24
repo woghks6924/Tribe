@@ -153,13 +153,13 @@ function DemoScene({ stats, cta }: { stats: { trees: number; cards: number }; ct
         </div>
 
         <div className="relative z-10 flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-2 px-5 sm:flex-row sm:gap-10">
-          <div className="flex w-full shrink-0 flex-col gap-3 pt-16 sm:w-64 sm:pt-0">
+          <div className="flex w-full shrink-0 flex-col gap-2 pt-14 sm:w-64 sm:gap-3 sm:pt-0">
             <span className="xmas-label text-(--x-red)">My tree</span>
-            <ol className="flex gap-3 sm:flex-col sm:gap-1">
+            <ol className="flex flex-col gap-0.5 sm:gap-1">
               {steps.map((s, i) => (
                 <li
                   key={s}
-                  className="text-sm font-bold transition-all duration-500 sm:text-2xl"
+                  className="text-[15px] font-bold whitespace-nowrap transition-all duration-500 sm:text-2xl"
                   style={{ opacity: step === i ? 1 : 0.28, transform: step === i ? "translateX(0)" : "translateX(-4px)" }}
                 >
                   <span className="xmas-serif mr-1.5 text-(--x-gold)">0{i + 1}</span>
@@ -176,7 +176,7 @@ function DemoScene({ stats, cta }: { stats: { trees: number; cards: number }; ct
           </div>
 
           <div
-            className="relative aspect-[400/540] h-[58svh] max-h-[640px] will-change-transform sm:h-[78svh]"
+            className="relative aspect-[400/540] h-[52svh] max-h-[640px] will-change-transform sm:h-[78svh]"
             style={{ transform: `scale(${0.82 + 0.18 * clamp01(p / 0.6)})` }}
           >
             <TreeArt look={DEMO_LOOK} lit={lit} shown={shown} ornaments={DEMO_ORNAMENTS} className="xmas-sway h-full w-full overflow-visible" title="견본 트리" />
