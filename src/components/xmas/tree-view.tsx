@@ -292,7 +292,9 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
 
   const revealed = phase === "open";
   const closed = phase === "closed";
-  const full = tree.cards.length >= TREE_SLOTS;
+  // 트리에는 최근 카드만 오너먼트로 건다(자리 수만큼). 전체 카드는 아래 목록에 있다.
+  const onTree = tree.cards.slice(-TREE_SLOTS);
+  const overflow = tree.cards.length - onTree.length;
   const openCard = tree.cards.find((c) => c.id === openCardId) ?? null;
   const t = splitCountdown(revealAt - now);
 
@@ -397,7 +399,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
           <div ref={treeBoxRef} className="relative mt-4 w-full max-w-[420px]">
             <TreeArt
               look={tree}
-              ornaments={tree.cards.map((c) => ({ id: c.id, kind: c.ornament, label: `${c.authorName}의 카드` }))}
+              ornaments={onTree.map((c) => ({ id: c.id, kind: c.ornament, label: `${c.authorName}의 카드` }))}
               onOrnamentClick={setOpenCardId}
               highlightId={newCardId}
               animateIn
@@ -408,7 +410,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
 
           <p className="xmas-label mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-(--x-muted)">
             <span>
-              {tree.cards.length} / {TREE_SLOTS} cards
+              {tree.cards.length} cards
             </span>
             <span aria-hidden>·</span>
             {closed ? (
@@ -422,6 +424,11 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
               </span>
             )}
           </p>
+          {overflow > 0 && (
+            <p className="mt-1.5 text-xs text-(--x-faint)">
+              트리에는 최근 {TREE_SLOTS}장만 걸려요. 카드 {tree.cards.length}장 전부는 아래에서 볼 수 있어요.
+            </p>
+          )}
         </div>
 
         <div className="mt-10 flex w-full flex-col gap-6 lg:mt-24 lg:w-[54%]">
@@ -504,8 +511,8 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
       {!closed && (
         <div className="fixed bottom-0 left-0 z-40 flex w-full justify-center bg-linear-to-t from-(--x-bg) via-(--x-bg)/90 to-transparent px-5 pt-10 pb-[max(16px,env(safe-area-inset-bottom))]">
           <div className="flex w-full max-w-md gap-2">
-            <button type="button" onClick={() => setModal("write")} disabled={full || alreadyWrote} className={`${BTN_PRIMARY} flex-1`}>
-              {alreadyWrote ? "카드를 달았어요" : full ? "카드가 가득 찼어요" : "카드 달기"}
+            <button type="button" onClick={() => setModal("write")} disabled={alreadyWrote} className={`${BTN_PRIMARY} flex-1`}>
+              {alreadyWrote ? "카드를 달았어요" : "카드 달기"}
             </button>
             <button type="button" onClick={share} className={`${BTN_GHOST} bg-(--x-bg)`} aria-label="공유">
               공유

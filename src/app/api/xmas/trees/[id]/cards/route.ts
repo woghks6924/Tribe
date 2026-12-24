@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { AUTHOR_MAX, CARD_BODY_MAX, cleanBody, cleanLine, isOrnament, isPin } from "@/lib/xmas/constants";
-import { TREE_SLOTS } from "@/lib/xmas/geometry";
 import { getPhase } from "@/lib/xmas/server";
 import { hashPassword } from "@/lib/auth/password";
 import { hasWrittenTo, markWritten } from "@/lib/xmas/written";
 
 // 한 트리에 1분 동안 달 수 있는 카드 수 — 도배 방지용 최소 장치.
 const BURST_LIMIT = 8;
+// 카드 수에는 사실상 제한이 없다 — 트리에는 최근 것만 오너먼트로 걸리고 나머지는 목록으로 보인다.
+// 이 숫자는 비정상적인 도배를 막는 안전선일 뿐이다.
+const MAX_CARDS_PER_TREE = 1000;
 
 // 카드 달기 — 로그인 없이 누구나, 한 트리에 한 장. 본문은 공개 시각 전까지 어떤 응답에도 실리지 않는다.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -52,7 +54,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     prisma.xmasCard.count({ where: { treeId: id } }),
     prisma.xmasCard.count({ where: { treeId: id, createdAt: { gte: new Date(Date.now() - 60 * 1000) } } }),
   ]);
-  if (total >= TREE_SLOTS) {
+  if (total >= MAX_CARDS_PER_TREE) {
     return NextResponse.json({ error: "이 트리는 카드가 가득 찼어요." }, { status: 409 });
   }
   if (recent >= BURST_LIMIT) {
