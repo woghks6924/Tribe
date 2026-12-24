@@ -11,11 +11,13 @@ type Props = {
   url: string;
   shareText: string;
   fileName: string;
+  // 창 맨 위에 띄울 안내(트리를 막 만든 직후에만 쓴다)
+  notice?: string;
   onClose: () => void;
 };
 
 // 공유 창 — 스토리용 이미지 저장 + 링크 복사. 스토리에 이미지를 올리고 링크 스티커에 붙여넣는 흐름.
-export function ShareModal({ title, render, url, shareText, fileName, onClose }: Props) {
+export function ShareModal({ title, render, url, shareText, fileName, notice, onClose }: Props) {
   const [image, setImage] = useState<{ blob: Blob; src: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -81,6 +83,11 @@ export function ShareModal({ title, render, url, shareText, fileName, onClose }:
   return (
     <XmasModal title={title} onClose={onClose}>
       <div className="flex flex-col gap-4">
+        {notice && (
+          <p role="note" className="border-l-2 border-(--x-gold) bg-(--x-gold)/10 px-3 py-2 text-sm leading-relaxed text-(--x-ink)">
+            {notice}
+          </p>
+        )}
         <div className="mx-auto flex aspect-[9/16] w-44 items-center justify-center overflow-hidden border border-(--x-line) bg-black/40">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
