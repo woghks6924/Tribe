@@ -23,7 +23,7 @@ const hand = localFont({
 
 export const metadata: Metadata = {
   title: "TRI.BE-MAS 2026 — 크루 크리스마스 트리",
-  description: "트리를 만들고, 크루원 트리에 카드를 달아주세요. 카드는 12월 25일에 열립니다.",
+  description: "내 트리를 만들고 링크를 공유해 카드를 받아보세요. 카드는 12월 25일에 열립니다.",
   // 크루끼리만 쓰는 페이지 — 검색에 잡히지 않게 한다.
   robots: { index: false, follow: false },
 };

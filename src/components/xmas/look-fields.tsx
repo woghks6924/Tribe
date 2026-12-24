@@ -96,7 +96,7 @@ export function LookFields({ draft, onChange }: { draft: LookDraft; onChange: (n
         <TreeArt
           look={draft}
           ornaments={[
-            { id: "p1", kind: draft.ornament },
+            { id: "p1", kind: "shoe" },
             { id: "p2", kind: "ball-gold" },
             { id: "p3", kind: "star" },
             { id: "p4", kind: "ball-red" },
@@ -138,10 +138,6 @@ export function LookFields({ draft, onChange }: { draft: LookDraft; onChange: (n
               </Chip>
             ))}
           </div>
-        </div>
-        <div>
-          <FieldLabel>크루 트리에 걸 내 오너먼트</FieldLabel>
-          <OrnamentPicker value={draft.ornament} onChange={(v) => set("ornament", v)} />
         </div>
         <label className="block">
           <FieldLabel>

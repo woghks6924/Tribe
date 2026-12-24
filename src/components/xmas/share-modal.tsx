@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { BTN_GHOST, BTN_PRIMARY, XmasModal } from "@/components/xmas/modal";
-import { renderStoryImage } from "@/components/xmas/story-image";
 
 type Props = {
-  treeName: string;
+  title: string;
+  // 스토리용 이미지를 그려 돌려준다.
+  render: () => Promise<Blob>;
+  // 함께 공유할 트리 주소
   url: string;
-  // 화면에 그려진 트리 SVG를 돌려준다(스토리 이미지에 그대로 쓴다).
-  getSvg: () => SVGSVGElement | null;
+  shareText: string;
+  fileName: string;
   onClose: () => void;
 };
 
 // 공유 창 — 스토리용 이미지 저장 + 링크 복사. 스토리에 이미지를 올리고 링크 스티커에 붙여넣는 흐름.
-export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
+export function ShareModal({ title, render, url, shareText, fileName, onClose }: Props) {
   const [image, setImage] = useState<{ blob: Blob; src: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -22,13 +24,7 @@ export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
   useEffect(() => {
     let cancelled = false;
     let src = "";
-    const svg = getSvg();
-    const root = svg?.closest<HTMLElement>(".xmas-root") ?? null;
-    if (!svg || !root) {
-      Promise.resolve().then(() => !cancelled && setFailed(true));
-      return;
-    }
-    renderStoryImage({ svg, root, name: treeName })
+    render()
       .then((blob) => {
         if (cancelled) return;
         src = URL.createObjectURL(blob);
@@ -39,11 +35,11 @@ export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
       cancelled = true;
       if (src) URL.revokeObjectURL(src);
     };
-  }, [getSvg, treeName]);
+  }, [render]);
 
   async function saveImage() {
     if (!image) return;
-    const file = new File([image.blob], "tribe-mas-tree.png", { type: "image/png" });
+    const file = new File([image.blob], fileName, { type: "image/png" });
     try {
       // 폰에서는 공유 창(이미지 저장·인스타그램 등)이 열린다.
       if (navigator.canShare?.({ files: [file] })) {
@@ -55,7 +51,7 @@ export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
     }
     const a = document.createElement("a");
     a.href = image.src;
-    a.download = "tribe-mas-tree.png";
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -74,7 +70,7 @@ export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
 
   async function shareLink() {
     try {
-      await navigator.share({ title: "TRI.BE-MAS", text: `${treeName}의 크리스마스 트리에 카드를 달아주세요`, url });
+      await navigator.share({ title: "TRI.BE-MAS", text: shareText, url });
     } catch {
       // 공유 창을 그냥 닫은 경우
     }
@@ -83,12 +79,12 @@ export function ShareModal({ treeName, url, getSvg, onClose }: Props) {
   const canShareLink = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   return (
-    <XmasModal title="트리 공유하기" onClose={onClose}>
+    <XmasModal title={title} onClose={onClose}>
       <div className="flex flex-col gap-4">
         <div className="mx-auto flex aspect-[9/16] w-44 items-center justify-center overflow-hidden border border-(--x-line) bg-black/40">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image.src} alt={`${treeName}의 트리 스토리 이미지`} className="h-full w-full object-cover" />
+            <img src={image.src} alt="스토리용 이미지" className="h-full w-full object-cover" />
           ) : failed ? (
             <span className="px-3 text-center text-xs text-(--x-muted)">이 브라우저에서는 이미지를 만들 수 없어요. 링크만 공유해주세요.</span>
           ) : (
