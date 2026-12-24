@@ -1,0 +1,360 @@
+/* TRI.BE-MAS (/running/christmas) 전용 스타일 — 이 라우트의 layout에서만 불러온다. */
+
+.xmas-root {
+  --x-bg: #0a0b0d;
+  --x-bg-2: #121417;
+  --x-ink: #f4f1e8;
+  --x-muted: #a3a7a6;
+  --x-faint: #6b7071;
+  --x-line: rgba(244, 241, 232, 0.14);
+  --x-red: #e8442e;
+  --x-gold: #f0b84a;
+  --x-pine: #2f7d62;
+  background: var(--x-bg);
+  color: var(--x-ink);
+  min-height: 100svh;
+  position: relative;
+  overflow-x: clip;
+}
+
+/* 영문은 브리콜라주, 한글은 카페24 동동으로 떨어진다(브리콜라주에 한글 글리프가 없음). */
+.xmas-display {
+  font-family: var(--font-bricolage), var(--font-xmas-ko), var(--font-pretendard), sans-serif;
+  font-synthesis: none;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.84;
+}
+.xmas-serif {
+  font-family: var(--font-xmas-serif), "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.xmas-hand {
+  font-family: var(--font-xmas-hand), var(--font-pretendard), cursive;
+}
+/* 한글 제목·버튼 — 카페24 동동. 한 굵기뿐이라 가짜 굵기를 만들지 않는다. */
+.xmas-ko {
+  font-family: var(--font-xmas-ko), var(--font-pretendard), sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+}
+.xmas-label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.xmas-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(244, 241, 232, 0.5);
+}
+
+/* 필름 그레인 — 화면 전체에 얇게 */
+.xmas-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  filter: url(#tribe-grain);
+}
+
+/* 히어로 글자 등장 */
+.xmas-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.5em) rotate(6deg);
+  filter: blur(10px);
+  animation: xmas-char-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes xmas-char-in {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.xmas-rise {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: xmas-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes xmas-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 스크롤로 화면에 들어올 때 */
+.xmas-reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 800ms ease,
+    transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.xmas-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* 흐르는 띠 */
+.xmas-marquee {
+  display: flex;
+  width: max-content;
+  animation: xmas-marquee 26s linear infinite;
+}
+@keyframes xmas-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* 돌아가는 스티커 */
+.xmas-spin {
+  animation: xmas-spin 18s linear infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes xmas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 전구 */
+.xmas-bulb {
+  opacity: 0.12;
+  transition: opacity 500ms ease;
+}
+.xmas-bulb-on {
+  opacity: 1;
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.45;
+  }
+  60% {
+    opacity: 0.9;
+  }
+}
+.xmas-topper-glow {
+  animation: xmas-pulse 3.2s ease-in-out infinite;
+  transform-origin: 200px 50px;
+}
+@keyframes xmas-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.55;
+  }
+}
+
+/* 오너먼트 */
+.xmas-orn {
+  opacity: 0;
+  transform: scale(0.2);
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition:
+    opacity 300ms ease,
+    transform 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  outline: none;
+}
+.xmas-orn-on {
+  opacity: 1;
+  transform: none;
+}
+.xmas-orn-click {
+  cursor: pointer;
+}
+.xmas-orn-click:hover,
+.xmas-orn-click:focus-visible {
+  transform: scale(1.25) rotate(-6deg);
+}
+.xmas-orn-drop.xmas-orn-on {
+  animation: xmas-drop 900ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+@keyframes xmas-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) rotate(10deg);
+  }
+  80% {
+    transform: rotate(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.xmas-orn-new.xmas-orn-on {
+  animation: xmas-new 1.6s cubic-bezier(0.3, 1.4, 0.5, 1) 2;
+}
+@keyframes xmas-new {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.7) rotate(-12deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(8deg);
+  }
+}
+
+/* 트리가 살짝 흔들리는 호흡 */
+.xmas-sway {
+  animation: xmas-sway 7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes xmas-sway {
+  0%,
+  100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.6deg);
+  }
+}
+
+/* 모달 */
+.xmas-backdrop {
+  animation: xmas-fade 220ms ease forwards;
+}
+.xmas-sheet {
+  animation: xmas-sheet 380ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+@keyframes xmas-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes xmas-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.98);
+  }
+}
+
+/* 카드 열기 */
+.xmas-card-flip {
+  animation: xmas-flip 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transform-origin: 50% 50%;
+}
+@keyframes xmas-flip {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-95deg) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0) scale(1);
+  }
+}
+.xmas-paper {
+  background:
+    repeating-linear-gradient(transparent 0 31px, rgba(20, 20, 20, 0.08) 31px 32px),
+    #f4f1e8;
+  color: #1a1b1e;
+}
+
+.xmas-toast {
+  animation: xmas-toast 2.6s ease forwards;
+}
+@keyframes xmas-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+.xmas-dot {
+  animation: xmas-dot 1.6s ease-in-out infinite;
+}
+@keyframes xmas-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+.xmas-input {
+  width: 100%;
+  background: rgba(244, 241, 232, 0.06);
+  border: 1px solid var(--x-line);
+  color: var(--x-ink);
+  padding: 12px 14px;
+  font-size: 16px; /* iOS 확대 방지 */
+  outline: none;
+  transition: border-color 150ms ease;
+}
+.xmas-input:focus {
+  border-color: var(--x-ink);
+}
+.xmas-input::placeholder {
+  color: var(--x-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-char,
+  .xmas-rise,
+  .xmas-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+    transition: none;
+  }
+  .xmas-marquee,
+  .xmas-spin,
+  .xmas-bulb-on,
+  .xmas-topper-glow,
+  .xmas-sway,
+  .xmas-orn-drop.xmas-orn-on,
+  .xmas-orn-new.xmas-orn-on,
+  .xmas-card-flip,
+  .xmas-dot {
+    animation: none;
+  }
+}
+
+/* 목록의 작은 트리는 전구를 깜빡이지 않는다(트리가 많을 때 성능) */
+.xmas-still .xmas-bulb-on,
+.xmas-still .xmas-topper-glow {
+  animation: none;
+}

@@ -1,0 +1,469 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AUTHOR_MAX, CARD_BODY_MAX, type OrnamentKind, type XmasPhase } from "@/lib/xmas/constants";
+import { TREE_SLOTS } from "@/lib/xmas/geometry";
+import type { CardView, TreeDetail } from "@/lib/xmas/server";
+import { xmasFetch } from "@/components/xmas/api";
+import { pad2, splitCountdown, useNow } from "@/components/xmas/hooks";
+import { OrnamentPicker } from "@/components/xmas/look-fields";
+import { BTN_GHOST, BTN_PRIMARY, ErrorLine, FieldLabel, XmasModal } from "@/components/xmas/modal";
+import { OrnamentIcon } from "@/components/xmas/ornament";
+import { EditTreeModal, LoginModal } from "@/components/xmas/owner-modals";
+import { Snow } from "@/components/xmas/snow";
+import { TreeArt } from "@/components/xmas/tree-art";
+
+type Props = {
+  tree: TreeDetail;
+  phase: XmasPhase;
+  revealAt: number;
+  serverNow: number;
+  isOwner: boolean;
+  alreadyWrote: boolean;
+  justCreated: boolean;
+};
+
+const AUTHOR_KEY = "xmas-author-name";
+
+function WriteCardModal({
+  tree,
+  revealed,
+  onClose,
+  onDone,
+}: {
+  tree: TreeDetail;
+  revealed: boolean;
+  onClose: () => void;
+  onDone: (cardId: string) => void;
+}) {
+  const [authorName, setAuthorName] = useState(() => {
+    try {
+      return window.localStorage.getItem(AUTHOR_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [body, setBody] = useState("");
+  const [ornament, setOrnament] = useState<OrnamentKind>("ball-red");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!authorName.trim()) {
+      setError("보내는 사람 이름을 적어주세요.");
+      return;
+    }
+    if (!body.trim()) {
+      setError("카드 내용을 적어주세요.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const res = await xmasFetch<{ id: string }>(`/api/xmas/trees/${tree.id}/cards`, "POST", {
+      authorName: authorName.trim(),
+      body,
+      ornament,
+    });
+    if (!res.ok) {
+      setBusy(false);
+      setError(res.error);
+      return;
+    }
+    try {
+      window.localStorage.setItem(AUTHOR_KEY, authorName.trim());
+    } catch {
+      // 저장이 막힌 브라우저에서는 이름 기억만 건너뛴다.
+    }
+    onDone(res.data.id);
+  }
+
+  return (
+    <XmasModal title="카드 달기" onClose={onClose}>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <p className="-mt-2 text-sm text-(--x-muted)">
+          <b className="text-(--x-ink)">{tree.name}</b>의 트리에 답니다.{" "}
+          {revealed ? "지금 달면 바로 읽을 수 있어요." : "내용은 12월 25일 0시에 열려요."}
+        </p>
+        <div>
+          <FieldLabel>오너먼트</FieldLabel>
+          <OrnamentPicker value={ornament} onChange={setOrnament} />
+        </div>
+        <label className="block">
+          <FieldLabel>보내는 사람</FieldLabel>
+          <input
+            className="xmas-input"
+            value={authorName}
+            onChange={(e) => setAuthorName(e.target.value)}
+            maxLength={AUTHOR_MAX}
+            placeholder="내 이름"
+            autoComplete="off"
+          />
+        </label>
+        <label className="block">
+          <FieldLabel>
+            카드 · {body.length}/{CARD_BODY_MAX}
+          </FieldLabel>
+          <textarea
+            className="xmas-input xmas-hand min-h-36 resize-none text-2xl leading-8"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            maxLength={CARD_BODY_MAX}
+            placeholder="올 한 해 같이 달려서 좋았어요."
+          />
+        </label>
+        <p className="text-xs leading-relaxed text-(--x-faint)">
+          카드는 열린 뒤 크루 모두가 읽을 수 있어요. 한 트리에 한 장만 달 수 있고, 달고 나면 고칠 수 없어요.
+        </p>
+        <ErrorLine>{error}</ErrorLine>
+        <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+          {busy ? "다는 중…" : "트리에 달기"}
+        </button>
+      </form>
+    </XmasModal>
+  );
+}
+
+function CardModal({
+  card,
+  treeName,
+  isOwner,
+  onClose,
+  onDeleted,
+}: {
+  card: CardView;
+  treeName: string;
+  isOwner: boolean;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function remove() {
+    setBusy(true);
+    const res = await xmasFetch(`/api/xmas/cards/${card.id}`, "DELETE");
+    if (!res.ok) {
+      setBusy(false);
+      setError(res.error);
+      return;
+    }
+    onDeleted();
+  }
+
+  return (
+    <XmasModal onClose={onClose}>
+      <div className="flex flex-col items-center gap-4 pb-2">
+        {card.body !== null ? (
+          <div className="xmas-card-flip xmas-paper w-full px-6 pt-8 pb-6 shadow-2xl">
+            <p className="xmas-label mb-3 text-black/50">To. {treeName}</p>
+            <p className="xmas-hand min-h-32 text-[26px] leading-8 break-words whitespace-pre-wrap">{card.body}</p>
+            <p className="mt-6 flex items-center justify-end gap-2 text-right">
+              <span className="xmas-hand text-2xl">From. {card.authorName}</span>
+              <OrnamentIcon kind={card.ornament} size={28} />
+            </p>
+          </div>
+        ) : (
+          <div className="flex w-full flex-col items-center gap-3 border border-dashed border-(--x-line) px-6 py-10 text-center">
+            <OrnamentIcon kind={card.ornament} size={64} />
+            <p className="xmas-ko text-3xl">From. {card.authorName}</p>
+            <p className="text-sm leading-relaxed text-(--x-muted)">
+              12월 25일 0시에 열려요.
+              <span className="block text-xs text-(--x-faint)">그 전에는 트리 주인도 읽을 수 없어요.</span>
+            </p>
+          </div>
+        )}
+
+        <ErrorLine>{error}</ErrorLine>
+
+        {isOwner &&
+          (confirm ? (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-(--x-muted)">이 카드를 뗄까요? 되돌릴 수 없어요.</span>
+              <button type="button" onClick={remove} disabled={busy} className="cursor-pointer bg-(--x-red) px-3 py-1.5 text-xs font-bold text-white">
+                떼기
+              </button>
+              <button type="button" onClick={() => setConfirm(false)} className="cursor-pointer border border-(--x-line) px-3 py-1.5 text-xs font-bold">
+                취소
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirm(true)} className="cursor-pointer text-xs text-(--x-faint) underline underline-offset-4 hover:text-(--x-ink)">
+              카드 떼기
+            </button>
+          ))}
+      </div>
+    </XmasModal>
+  );
+}
+
+export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alreadyWrote, justCreated }: Props) {
+  const router = useRouter();
+  const now = useNow(serverNow);
+  const [modal, setModal] = useState<null | "write" | "login" | "edit">(null);
+  const [openCardId, setOpenCardId] = useState<string | null>(null);
+  const [newCardId, setNewCardId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ key: number; text: string } | null>(
+    justCreated ? { key: 0, text: "트리를 심었어요. 링크를 크루에 공유해보세요." } : null,
+  );
+
+  const revealed = phase === "open";
+  const closed = phase === "closed";
+  const full = tree.cards.length >= TREE_SLOTS;
+  const openCard = tree.cards.find((c) => c.id === openCardId) ?? null;
+  const t = splitCountdown(revealAt - now);
+
+  const showToast = (text: string) => setToast({ key: Date.now(), text });
+
+  const expired = phase === "before" && now >= revealAt;
+  useEffect(() => {
+    if (!expired) return;
+    const id = window.setTimeout(() => router.refresh(), 1500);
+    return () => window.clearTimeout(id);
+  }, [expired, router]);
+
+  async function share() {
+    const url = `${window.location.origin}/running/christmas/${tree.id}`;
+    const text = `${tree.name}의 크리스마스 트리에 카드를 달아주세요`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "TRI.BE-MAS", text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      showToast("링크를 복사했어요.");
+    } catch {
+      // 공유 창을 그냥 닫은 경우 — 아무것도 하지 않는다.
+    }
+  }
+
+  async function logout() {
+    await xmasFetch("/api/xmas/logout", "POST");
+    router.refresh();
+  }
+
+  return (
+    <div
+      className="relative min-h-svh pb-32"
+      style={{
+        background:
+          "radial-gradient(70% 40% at 50% 0%, rgba(47,125,98,0.3), transparent 70%), radial-gradient(50% 30% at 100% 100%, rgba(232,68,46,0.16), transparent 70%)",
+      }}
+    >
+      <Snow density={0.8} />
+
+      <header className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
+        <Link href="/running/christmas" className="xmas-label border border-(--x-line) px-3 py-2 hover:border-(--x-ink)">
+          ← Crew tree
+        </Link>
+        {isOwner ? (
+          <button type="button" onClick={logout} className="xmas-ko cursor-pointer text-lg text-(--x-muted) hover:text-(--x-ink)">
+            나가기
+          </button>
+        ) : (
+          !closed && (
+            <button type="button" onClick={() => setModal("login")} className="xmas-ko cursor-pointer text-lg text-(--x-muted) hover:text-(--x-ink)">
+              내 트리 열기
+            </button>
+          )
+        )}
+      </header>
+
+      <main className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 pt-8 sm:pt-10 lg:flex-row lg:items-start lg:gap-12">
+        <div className="flex w-full flex-col items-center text-center lg:sticky lg:top-10 lg:w-[46%]">
+          <span className="xmas-label xmas-rise text-(--x-red)">{isOwner ? "My tree" : "Tree of"}</span>
+          <h1 className="xmas-ko xmas-rise mt-1 text-6xl leading-none break-all sm:text-8xl" style={{ animationDelay: "80ms" }}>
+            {tree.name}
+            <span className="xmas-serif ml-1 text-[0.6em] text-(--x-gold)">’s tree</span>
+          </h1>
+          {tree.greeting && (
+            <p className="xmas-hand xmas-rise mt-3 max-w-sm text-2xl leading-tight text-(--x-muted)" style={{ animationDelay: "160ms" }}>
+              “{tree.greeting}”
+            </p>
+          )}
+
+          <div className="relative mt-4 w-full max-w-[420px]">
+            <TreeArt
+              look={tree}
+              ornaments={tree.cards.map((c) => ({ id: c.id, kind: c.ornament, label: `${c.authorName}의 카드` }))}
+              onOrnamentClick={setOpenCardId}
+              highlightId={newCardId}
+              animateIn
+              className="xmas-sway h-auto w-full overflow-visible"
+              title={`${tree.name}의 트리`}
+            />
+          </div>
+
+          <p className="xmas-label mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-(--x-muted)">
+            <span>
+              {tree.cards.length} / {TREE_SLOTS} cards
+            </span>
+            <span aria-hidden>·</span>
+            {closed ? (
+              <span>Closed</span>
+            ) : revealed ? (
+              <span className="text-(--x-gold)">Cards are open</span>
+            ) : (
+              <span className="tabular-nums" role="timer">
+                Open in {t.d > 0 ? `${t.d}d ` : ""}
+                {pad2(t.h)}:{pad2(t.m)}:{pad2(t.s)}
+              </span>
+            )}
+          </p>
+        </div>
+
+        <div className="mt-10 flex w-full flex-col gap-6 lg:mt-24 lg:w-[54%]">
+          {tree.cards.length === 0 ? (
+            <div className="border border-dashed border-(--x-line) px-5 py-10 text-center">
+              <p className="xmas-ko text-3xl">아직 카드가 없어요</p>
+              <p className="mt-1 text-sm text-(--x-muted)">
+                {isOwner ? "링크를 크루에 공유해서 카드를 받아보세요." : `${tree.name}님에게 첫 번째 카드를 달아주세요.`}
+              </p>
+            </div>
+          ) : revealed ? (
+            <section>
+              <h2 className="xmas-display mb-4 text-4xl">
+                Cards <span className="xmas-serif text-(--x-gold)">opened</span>
+              </h2>
+              <ul className="columns-1 gap-3 sm:columns-2">
+                {tree.cards.map((c, i) => (
+                  <li key={c.id} className="mb-3 break-inside-avoid">
+                    <button
+                      type="button"
+                      onClick={() => setOpenCardId(c.id)}
+                      className="xmas-paper xmas-rise block w-full cursor-pointer px-5 pt-6 pb-4 text-left transition-transform duration-300 hover:-rotate-1 hover:scale-[1.02]"
+                      style={{ animationDelay: `${Math.min(i, 12) * 70}ms` }}
+                    >
+                      <p className="xmas-hand line-clamp-6 text-2xl leading-8 break-words whitespace-pre-wrap">{c.body}</p>
+                      <p className="mt-3 flex items-center justify-end gap-2">
+                        <span className="xmas-hand text-xl">From. {c.authorName}</span>
+                        <OrnamentIcon kind={c.ornament} size={22} />
+                      </p>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : (
+            <section>
+              <h2 className="xmas-display mb-4 text-4xl">
+                Sealed <span className="xmas-serif text-(--x-gold)">from</span>
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {tree.cards.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenCardId(c.id)}
+                      className="xmas-ko flex cursor-pointer items-center gap-2 border border-(--x-line) py-1 pr-3 pl-2 text-xl hover:border-(--x-ink)"
+                    >
+                      <OrnamentIcon kind={c.ornament} size={22} />
+                      {c.authorName}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs leading-relaxed text-(--x-faint)">
+                누가 달았는지만 보여요. 내용은 12월 25일 0시에 모두에게 열립니다.
+              </p>
+            </section>
+          )}
+
+          {isOwner && !closed && (
+            <div className="flex flex-col gap-2 border border-(--x-line) bg-(--x-bg-2)/70 p-4">
+              <span className="xmas-ko text-xl text-(--x-gold)">내 트리</span>
+              <p className="text-sm text-(--x-muted)">
+                {revealed ? "오너먼트를 누르면 카드를 읽을 수 있어요." : "카드는 25일 0시에 열려요. 그때까지 링크를 공유해 카드를 모아보세요."}
+              </p>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setModal("edit")} className={`${BTN_GHOST} flex-1 py-2.5`}>
+                  트리 꾸미기
+                </button>
+                <button type="button" onClick={share} className={`${BTN_GHOST} flex-1 py-2.5`}>
+                  링크 공유
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* 하단 고정 버튼 */}
+      {!closed && (
+        <div className="fixed bottom-0 left-0 z-40 flex w-full justify-center bg-linear-to-t from-(--x-bg) via-(--x-bg)/90 to-transparent px-5 pt-10 pb-[max(16px,env(safe-area-inset-bottom))]">
+          <div className="flex w-full max-w-md gap-2">
+            <button type="button" onClick={() => setModal("write")} disabled={full || alreadyWrote} className={`${BTN_PRIMARY} flex-1`}>
+              {alreadyWrote ? "카드를 달았어요" : full ? "카드가 가득 찼어요" : "카드 달기"}
+            </button>
+            <button type="button" onClick={share} className={`${BTN_GHOST} bg-(--x-bg)`} aria-label="링크 공유">
+              공유
+            </button>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div
+          key={toast.key}
+          role="status"
+          className="xmas-ko xmas-toast pointer-events-none fixed bottom-28 left-1/2 z-50 w-max max-w-[90vw] bg-(--x-ink) px-4 py-2 text-center text-xl text-(--x-bg)"
+        >
+          {toast.text}
+        </div>
+      )}
+
+      {modal === "write" && (
+        <WriteCardModal
+          tree={tree}
+          revealed={revealed}
+          onClose={() => setModal(null)}
+          onDone={(id) => {
+            setModal(null);
+            setNewCardId(id);
+            showToast(revealed ? "카드를 달았어요." : "카드를 달았어요. 25일에 열려요.");
+            router.refresh();
+          }}
+        />
+      )}
+      {modal === "login" && (
+        <LoginModal
+          fixedName={tree.name}
+          onClose={() => setModal(null)}
+          onDone={() => {
+            setModal(null);
+            showToast("내 트리에 들어왔어요.");
+            router.refresh();
+          }}
+        />
+      )}
+      {modal === "edit" && (
+        <EditTreeModal
+          treeId={tree.id}
+          initial={{ style: tree.style, topper: tree.topper, lights: tree.lights, ornament: tree.ornament, greeting: tree.greeting }}
+          onClose={() => setModal(null)}
+          onSaved={() => {
+            setModal(null);
+            showToast("저장했어요.");
+            router.refresh();
+          }}
+        />
+      )}
+      {openCard && (
+        <CardModal
+          card={openCard}
+          treeName={tree.name}
+          isOwner={isOwner}
+          onClose={() => setOpenCardId(null)}
+          onDeleted={() => {
+            setOpenCardId(null);
+            showToast("카드를 뗐어요.");
+            router.refresh();
+          }}
+        />
+      )}
+    </div>
+  );
+}
