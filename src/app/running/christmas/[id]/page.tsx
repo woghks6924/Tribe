@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentXmasOwner } from "@/lib/auth/xmas-session";
 import { prisma } from "@/lib/prisma";
 import { getPhase, getRevealAt, getTreeDetail } from "@/lib/xmas/server";
-import { hasWrittenTo } from "@/lib/xmas/written";
+import { getMyCardIds, hasWrittenTo } from "@/lib/xmas/written";
 import { XmasTreeView } from "@/components/xmas/tree-view";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function XmasTreePage({ params, searchParams }: PageProps<"
   if (phase === "closed") redirect("/running/christmas");
 
   const session = await getCurrentXmasOwner();
-  const [tree, alreadyWrote] = await Promise.all([getTreeDetail(id), hasWrittenTo(id)]);
+  const [tree, alreadyWrote] = await Promise.all([getTreeDetail(id, await getMyCardIds()), hasWrittenTo(id)]);
   if (!tree) notFound();
 
   const query = await searchParams;

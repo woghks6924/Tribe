@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { AUTHOR_MAX, CARD_BODY_MAX, cleanBody, cleanLine, isOrnament } from "@/lib/xmas/constants";
+import { AUTHOR_MAX, CARD_BODY_MAX, cleanBody, cleanLine, isOrnament, isPin } from "@/lib/xmas/constants";
 import { TREE_SLOTS } from "@/lib/xmas/geometry";
 import { getPhase } from "@/lib/xmas/server";
-import { hasWrittenTo, markWrittenTo } from "@/lib/xmas/written";
+import { hashPassword } from "@/lib/auth/password";
+import { hasWrittenTo, markWritten } from "@/lib/xmas/written";
 
 // 한 트리에 1분 동안 달 수 있는 카드 수 — 도배 방지용 최소 장치.
 const BURST_LIMIT = 8;
@@ -36,6 +37,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!isOrnament(body.ornament)) {
     return NextResponse.json({ error: "오너먼트를 골라주세요." }, { status: 400 });
   }
+  // 카드 비밀번호는 선택 — 넣었다면 숫자 4자리여야 한다.
+  const pin = typeof body.pin === "string" ? body.pin.trim() : "";
+  if (pin && !isPin(pin)) {
+    return NextResponse.json({ error: "카드 비밀번호는 숫자 4자리로 적어주세요." }, { status: 400 });
+  }
 
   const tree = await prisma.xmasTree.findUnique({ where: { id }, select: { id: true } });
   if (!tree) {
@@ -54,8 +60,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const card = await prisma.xmasCard.create({
-    data: { treeId: id, authorName, body: text, ornament: body.ornament },
+    data: { treeId: id, authorName, body: text, ornament: body.ornament, pinHash: pin ? await hashPassword(pin) : null },
   });
-  await markWrittenTo(id);
+  await markWritten(id, card.id);
   return NextResponse.json({ id: card.id });
 }

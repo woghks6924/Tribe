@@ -49,6 +49,7 @@ function WriteCardModal({
   });
   const [body, setBody] = useState("");
   const [ornament, setOrnament] = useState<OrnamentKind>("ball-red");
+  const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -62,12 +63,17 @@ function WriteCardModal({
       setError("카드 내용을 적어주세요.");
       return;
     }
+    if (pin && !/^\d{4}$/.test(pin)) {
+      setError("카드 비밀번호는 숫자 4자리로 적거나 비워두세요.");
+      return;
+    }
     setBusy(true);
     setError("");
     const res = await xmasFetch<{ id: string }>(`/api/xmas/trees/${tree.id}/cards`, "POST", {
       authorName: authorName.trim(),
       body,
       ornament,
+      pin,
     });
     if (!res.ok) {
       setBusy(false);
@@ -116,8 +122,25 @@ function WriteCardModal({
             placeholder="올 한 해 같이 달려서 좋았어요."
           />
         </label>
+        <label className="block">
+          <FieldLabel>카드 비밀번호 (선택 · 숫자 4자리)</FieldLabel>
+          <input
+            className="xmas-input tracking-[0.5em]"
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            inputMode="numeric"
+            type="password"
+            autoComplete="off"
+            placeholder="••••"
+            maxLength={4}
+            aria-label="카드 비밀번호 숫자 4자리 (선택)"
+          />
+          <span className="mt-1.5 block text-xs leading-relaxed text-(--x-faint)">
+            넣어두면 나중에 다른 기기에서도 내 카드를 지울 수 있어요. 지운 뒤에는 다시 달 수 있어요.
+          </span>
+        </label>
         <p className="text-xs leading-relaxed text-(--x-faint)">
-          카드는 열린 뒤 크루 모두가 읽을 수 있어요. 한 트리에 한 장만 달 수 있고, 달고 나면 고칠 수 없어요.
+          카드는 열린 뒤 누구나 읽을 수 있어요. 한 트리에 한 장만 달 수 있고, 달고 나면 고칠 수 없어요.
         </p>
         <ErrorLine>{error}</ErrorLine>
         <button type="submit" disabled={busy} className={BTN_PRIMARY}>
@@ -144,14 +167,21 @@ function CardModal({
   onDeleted: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function remove() {
+  // 주인이거나 이 브라우저로 단 카드면 바로, 아니면 카드 비밀번호로 지운다.
+  const direct = isOwner || card.mine;
+
+  async function remove(withPin?: string) {
     setBusy(true);
-    const res = await xmasFetch(`/api/xmas/cards/${card.id}`, "DELETE");
+    setError("");
+    const res = await xmasFetch(`/api/xmas/cards/${card.id}`, "DELETE", withPin ? { pin: withPin } : undefined);
     if (!res.ok) {
       setBusy(false);
+      setPin("");
       setError(res.error);
       return;
     }
@@ -191,12 +221,12 @@ function CardModal({
           </button>
         )}
 
-        {isOwner &&
-          (confirm ? (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-(--x-muted)">이 카드를 뗄까요? 되돌릴 수 없어요.</span>
-              <button type="button" onClick={remove} disabled={busy} className="cursor-pointer bg-(--x-red) px-3 py-1.5 text-xs font-bold text-white">
-                떼기
+        {direct ? (
+          confirm ? (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="text-xs text-(--x-muted)">{isOwner ? "이 카드를 뗄까요?" : "내 카드를 지울까요?"} 되돌릴 수 없어요.</span>
+              <button type="button" onClick={() => remove()} disabled={busy} className="cursor-pointer bg-(--x-red) px-3 py-1.5 text-xs font-bold text-white">
+                {isOwner ? "떼기" : "지우기"}
               </button>
               <button type="button" onClick={() => setConfirm(false)} className="cursor-pointer border border-(--x-line) px-3 py-1.5 text-xs font-bold">
                 취소
@@ -204,9 +234,41 @@ function CardModal({
             </div>
           ) : (
             <button type="button" onClick={() => setConfirm(true)} className="cursor-pointer text-xs text-(--x-faint) underline underline-offset-4 hover:text-(--x-ink)">
-              카드 떼기
+              {isOwner ? "카드 떼기" : "내 카드 지우기"}
             </button>
-          ))}
+          )
+        ) : card.hasPin ? (
+          pinOpen ? (
+            <form
+              className="flex w-full items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (/^\d{4}$/.test(pin)) remove(pin);
+                else setError("카드 비밀번호 4자리를 입력해주세요.");
+              }}
+            >
+              <input
+                className="xmas-input flex-1 py-2 tracking-[0.5em]"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                inputMode="numeric"
+                type="password"
+                autoComplete="off"
+                placeholder="••••"
+                maxLength={4}
+                autoFocus
+                aria-label="카드 비밀번호 숫자 4자리"
+              />
+              <button type="submit" disabled={busy} className="cursor-pointer bg-(--x-red) px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white">
+                지우기
+              </button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setPinOpen(true)} className="cursor-pointer text-xs text-(--x-faint) underline underline-offset-4 hover:text-(--x-ink)">
+              내가 쓴 카드예요 · 비밀번호로 지우기
+            </button>
+          )
+        ) : null}
       </div>
     </XmasModal>
   );
@@ -520,7 +582,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
           onShare={() => openShare(openCard.id)}
           onDeleted={() => {
             setOpenCardId(null);
-            showToast("카드를 뗐어요.");
+            showToast(isOwner ? "카드를 뗐어요." : "카드를 지웠어요.");
             router.refresh();
           }}
         />

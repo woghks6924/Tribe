@@ -43,6 +43,10 @@ export type CardView = {
   ornament: OrnamentKind;
   // 공개 시각 전에는 null. 열린 뒤에는 누구나 읽을 수 있다(전체 공개).
   body: string | null;
+  // 이 브라우저로 단 카드(비밀번호 없이 지울 수 있다)
+  mine: boolean;
+  // 쓴 사람이 카드 비밀번호를 걸어 둔 카드
+  hasPin: boolean;
 };
 
 export type TreeDetail = TreeSummary & { cards: CardView[] };
@@ -79,7 +83,7 @@ export async function getTreeSummaries(): Promise<TreeSummary[]> {
   return rows.map((r) => toSummary(r, r.cards.map((c) => c.ornament)));
 }
 
-export async function getTreeDetail(id: string): Promise<TreeDetail | null> {
+export async function getTreeDetail(id: string, myCardIds: Set<string>): Promise<TreeDetail | null> {
   const row = await prisma.xmasTree.findUnique({
     where: { id },
     include: { cards: { orderBy: { createdAt: "asc" } } },
@@ -95,6 +99,8 @@ export async function getTreeDetail(id: string): Promise<TreeDetail | null> {
       authorName: c.authorName,
       ornament: c.ornament as OrnamentKind,
       body: revealed ? c.body : null,
+      mine: myCardIds.has(c.id),
+      hasPin: c.pinHash !== null,
     })),
   };
 }
