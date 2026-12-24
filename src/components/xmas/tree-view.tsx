@@ -223,7 +223,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [newCardId, setNewCardId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ key: number; text: string } | null>(
-    justCreated ? { key: 0, text: "트리를 심었어요. 링크를 공유해보세요." } : null,
+    justCreated ? { key: 0, text: "트리를 만들었어요. 링크를 공유해보세요." } : null,
   );
 
   const revealed = phase === "open";
@@ -247,7 +247,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
   }
   const share = () => openShare("tree");
 
-  // 트리를 막 심었으면 공유 창을 바로 띄워 링크를 알리게 한다.
+  // 트리를 막 만들었으면 공유 창을 바로 띄워 링크를 알리게 한다.
   useEffect(() => {
     if (!justCreated) return;
     const id = window.setTimeout(() => {
