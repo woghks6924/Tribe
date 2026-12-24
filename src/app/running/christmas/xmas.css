@@ -15,6 +15,12 @@
   min-height: 100svh;
   position: relative;
   overflow-x: clip;
+  /* 카카오톡 등 인앱 브라우저의 글자 크기 키우기가 레이아웃을 깨지 않게 고정한다. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* 한글이 단어 중간에서 끊기지 않게 띄어쓰기에서만 줄을 바꾼다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .xmas-display {
@@ -36,6 +42,7 @@
   font-family: var(--font-xmas-hand), var(--font-pretendard), cursive;
 }
 .xmas-label {
+  white-space: nowrap;
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;

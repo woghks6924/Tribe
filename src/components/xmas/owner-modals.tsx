@@ -63,7 +63,7 @@ export function CreateTreeModal({ onClose, onSwitchToLogin }: { onClose: () => v
       <form onSubmit={submit} className="flex flex-col gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <FieldLabel>이름 (크루에서 부르는 이름)</FieldLabel>
+            <FieldLabel>이름 (트리에 표시돼요)</FieldLabel>
             <input
               className="xmas-input"
               value={name}

@@ -401,7 +401,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
                     <button
                       type="button"
                       onClick={() => setOpenCardId(c.id)}
-                      className="flex cursor-pointer items-center gap-2 border border-(--x-line) py-1.5 pr-3 pl-2 text-sm font-bold hover:border-(--x-ink)"
+                      className="flex cursor-pointer items-center gap-2 border border-(--x-line) py-1.5 pr-3 pl-2 text-sm font-bold whitespace-nowrap hover:border-(--x-ink)"
                     >
                       <OrnamentIcon kind={c.ornament} size={22} />
                       {c.authorName}
@@ -426,7 +426,7 @@ export function XmasTreeView({ tree, phase, revealAt, serverNow, isOwner, alread
                   트리 꾸미기
                 </button>
                 <button type="button" onClick={share} className={`${BTN_GHOST} flex-1 py-2.5`}>
-                  {showResult ? "결과 공유" : "스토리·링크 공유"}
+                  {showResult ? "결과 공유" : "공유하기"}
                 </button>
               </div>
             </div>
