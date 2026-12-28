@@ -1,0 +1,718 @@
+/* 2027 신년운세 (/running/fortune) 전용 스타일 — 이 라우트의 layout에서만 불러온다.
+   한지 위에 먹과 인주(붉은 도장) — 일주 동물 그림(민화풍)과 같은 재료로 맞춘다. */
+
+.fo-root {
+  --fo-paper: #f4eddc;
+  --fo-paper-2: #ebe2cd;
+  --fo-ink: #1f1b16;
+  --fo-muted: #6f6556;
+  --fo-faint: #a2988a;
+  --fo-line: rgba(31, 27, 22, 0.16);
+  --fo-seal: #c63d2b;
+  --fo-wood: #3f8f86;
+  --fo-fire: #d2503c;
+  --fo-earth: #d3a03a;
+  --fo-metal: #b9b3a6;
+  --fo-water: #33312e;
+  background: var(--fo-paper);
+  color: var(--fo-ink);
+  min-height: 100svh;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  /* 한지 결 — 아주 옅은 섬유 무늬 */
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(198, 61, 43, 0.05), transparent 38%),
+    radial-gradient(circle at 88% 0%, rgba(63, 143, 134, 0.06), transparent 34%),
+    repeating-linear-gradient(93deg, rgba(31, 27, 22, 0.018) 0 1px, transparent 1px 7px);
+}
+
+.fo-wrap {
+  margin: 0 auto;
+  max-width: 560px;
+  padding: 28px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.fo-serif {
+  font-family: var(--font-fortune-serif), "Nanum Myeongjo", serif;
+}
+
+.fo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fo-muted);
+}
+.fo-top a {
+  color: var(--fo-ink) !important;
+  font-weight: 700;
+}
+
+/* 머리 — 세로 연도 도장 + 제목 */
+.fo-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.fo-seal {
+  writing-mode: vertical-rl;
+  background: var(--fo-seal);
+  color: #fff7ec;
+  font-family: var(--font-fortune-serif), serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  padding: 12px 7px 9px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 247, 236, 0.55);
+}
+.fo-title {
+  font-family: var(--font-fortune-serif), serif;
+  font-weight: 700;
+  font-size: clamp(34px, 10vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.fo-title em {
+  font-style: normal;
+  color: var(--fo-seal);
+}
+.fo-lead {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--fo-muted);
+}
+
+.fo-card {
+  background: rgba(255, 252, 244, 0.72);
+  border: 1px solid var(--fo-line);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+/* 입력 */
+.fo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fo-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fo-muted);
+}
+.fo-input,
+.fo-select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--fo-line);
+  border-radius: 3px;
+  background: #fffdf7;
+  color: var(--fo-ink);
+  font-size: 16px; /* iOS 확대 방지 */
+  font-family: inherit;
+}
+.fo-input:focus-visible,
+.fo-select:focus-visible,
+.fo-btn:focus-visible,
+.fo-seg button:focus-visible {
+  outline: 2px solid var(--fo-seal);
+  outline-offset: 2px;
+}
+.fo-row {
+  display: grid;
+  gap: 8px;
+}
+.fo-row-3 {
+  grid-template-columns: 1.3fr 1fr 1fr;
+}
+.fo-row-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.fo-seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  border: 1px solid var(--fo-line);
+  border-radius: 3px;
+  overflow: hidden;
+  width: fit-content;
+}
+.fo-seg button {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  background: transparent;
+  color: var(--fo-muted) !important;
+  cursor: pointer;
+}
+.fo-seg button[aria-pressed="true"] {
+  background: var(--fo-ink);
+  color: var(--fo-paper) !important;
+}
+.fo-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--fo-muted);
+  cursor: pointer;
+}
+.fo-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--fo-seal);
+}
+.fo-note {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fo-faint);
+  margin: 0;
+}
+.fo-error {
+  border-left: 3px solid var(--fo-seal);
+  background: rgba(198, 61, 43, 0.08);
+  padding: 10px 12px;
+  font-size: 14px;
+  margin: 0;
+}
+
+.fo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.fo-btn:active {
+  transform: translateY(1px);
+}
+.fo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fo-btn-ink {
+  background: var(--fo-ink);
+  color: var(--fo-paper) !important;
+}
+.fo-btn-seal {
+  background: var(--fo-seal);
+  color: #fff7ec !important;
+}
+.fo-btn-line {
+  border: 1px solid var(--fo-ink);
+  color: var(--fo-ink) !important;
+  background: transparent;
+}
+
+/* 결과 — 일주 동물 카드 */
+.fo-animal {
+  text-align: center;
+  padding: 0;
+  overflow: hidden;
+}
+.fo-animal-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  background: var(--fo-paper-2);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.fo-animal-art img.is-poked {
+  animation: fo-hop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* 도장 — 그림이 뜬 뒤 쾅 찍힌다 */
+.fo-stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  writing-mode: vertical-rl;
+  background: var(--fo-seal);
+  color: #fff7ec;
+  font-family: var(--font-fortune-serif), serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.24em;
+  padding: 10px 6px 7px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 247, 236, 0.55);
+  animation: fo-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both;
+}
+/* 누르면 복(福)이 사방으로 튄다 */
+.fo-burst {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  pointer-events: none;
+}
+.fo-burst i {
+  position: absolute;
+  font-style: normal;
+  font-family: var(--font-fortune-serif), serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--fo-seal);
+  animation: fo-burst 0.8s ease-out both;
+}
+
+/* 첫 화면 구름 */
+.fo-clouds {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+.fo-cloud {
+  position: absolute;
+  width: 96px;
+  opacity: 0.85;
+}
+.fo-cloud-a {
+  right: 0;
+  top: -8px;
+  animation: fo-drift 9s ease-in-out infinite alternate;
+}
+.fo-cloud-b {
+  right: 44px;
+  top: 52px;
+  width: 56px;
+  animation: fo-drift 12s ease-in-out -4s infinite alternate-reverse;
+}
+.fo-animal-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: fo-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fo-animal-body {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.fo-kicker {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--fo-muted);
+  text-transform: uppercase;
+}
+.fo-animal-name {
+  font-family: var(--font-fortune-serif), serif;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.15;
+  margin: 0;
+}
+.fo-oneline {
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0;
+}
+.fo-sheep {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--fo-muted);
+  margin: 0;
+}
+
+/* 여덟 글자 */
+.fo-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.fo-pillar {
+  border: 1px solid var(--fo-line);
+  border-radius: 3px;
+  padding: 10px 4px 8px;
+  text-align: center;
+  background: #fffdf7;
+}
+.fo-pillar {
+  animation: fo-flip 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fo-pillar small {
+  display: block;
+  font-size: 11px;
+  color: var(--fo-faint);
+  letter-spacing: 0.08em;
+}
+.fo-pillar b {
+  display: block;
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.fo-pillar span {
+  font-size: 12px;
+  color: var(--fo-muted);
+}
+.fo-pillar.is-me {
+  border-color: var(--fo-seal);
+  box-shadow: inset 0 0 0 1px var(--fo-seal);
+}
+
+/* 오행 막대 */
+.fo-elements {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fo-el {
+  display: grid;
+  grid-template-columns: 34px 1fr 18px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.fo-el-track {
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(31, 27, 22, 0.08);
+  overflow: hidden;
+}
+.fo-el-fill {
+  height: 100%;
+  border-radius: 5px;
+  transform-origin: left;
+  animation: fo-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fo-el b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.fo-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fo-chip {
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--fo-line);
+  background: #fffdf7;
+}
+.fo-chip.is-good {
+  border-color: var(--fo-seal);
+  color: var(--fo-seal);
+  font-weight: 700;
+}
+
+.fo-noble {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fo-noble > div {
+  border: 1px solid var(--fo-line);
+  border-radius: 3px;
+  background: #fffdf7;
+  padding: 10px 8px;
+  text-align: center;
+}
+.fo-noble small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--fo-faint);
+  margin-bottom: 4px;
+}
+.fo-noble b {
+  display: block;
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.fo-h2 {
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--fo-muted);
+  margin: 0 0 12px;
+}
+
+/* 풀이 */
+.fo-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.fo-section h3 {
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.fo-section h3::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--fo-seal);
+  border-radius: 1px;
+  transform: translateY(-2px) rotate(45deg);
+  flex: none;
+}
+.fo-section p,
+.fo-section li {
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 16.5px;
+  line-height: 1.85;
+  margin: 0;
+}
+.fo-section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 팔로우하고 전체 보기 */
+.fo-locked {
+  position: relative;
+}
+.fo-locked-body {
+  filter: blur(7px);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+  max-height: 420px;
+  overflow: hidden;
+}
+.fo-gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 20px;
+  background: linear-gradient(180deg, rgba(244, 237, 220, 0.2), rgba(244, 237, 220, 0.92) 55%);
+}
+.fo-gate p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.fo-gate strong {
+  font-family: var(--font-fortune-serif), serif;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.fo-textlink {
+  background: none;
+  font-size: 13px;
+  color: var(--fo-muted) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* 크루 소개 */
+.fo-crew {
+  background: var(--fo-ink);
+  color: var(--fo-paper);
+  border-radius: 4px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fo-crew h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.fo-crew p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgba(244, 237, 220, 0.78);
+}
+.fo-crew .fo-btn-line {
+  border-color: rgba(244, 237, 220, 0.5);
+  color: var(--fo-paper) !important;
+}
+.fo-actions {
+  display: grid;
+  gap: 8px;
+}
+
+/* 결과 화면 아래에 붙어 있는 팔로우 띠 */
+.fo-follow-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 999px;
+  background: var(--fo-ink);
+  color: var(--fo-paper) !important;
+  font-size: 13.5px;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(31, 27, 22, 0.28);
+}
+.fo-follow-bar em {
+  font-style: normal;
+  font-weight: 800;
+  background: var(--fo-seal);
+  color: #fff7ec;
+  padding: 7px 14px;
+  border-radius: 999px;
+  flex: none;
+}
+
+/* 풀이를 쓰는 동안 */
+.fo-writing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 0 6px;
+  color: var(--fo-muted);
+  font-size: 14.5px;
+  text-align: center;
+}
+.fo-brush {
+  width: 120px;
+  height: 3px;
+  background: rgba(31, 27, 22, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.fo-brush::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--fo-ink);
+  border-radius: 2px;
+  animation: fo-brush 1.4s ease-in-out infinite;
+}
+
+.fo-foot {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--fo-faint);
+  text-align: center;
+  margin: 0;
+}
+
+.fo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(31, 27, 22, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.fo-modal-box {
+  background: var(--fo-paper);
+  border-radius: 6px;
+  padding: 16px;
+  width: min(380px, 100%);
+  max-height: 92svh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fo-modal-box img {
+  width: 100%;
+  border-radius: 3px;
+  border: 1px solid var(--fo-line);
+}
+
+@keyframes fo-rise {
+  from { opacity: 0; transform: scale(1.06); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes fo-hop {
+  0% { transform: none; }
+  35% { transform: translateY(-5%) scale(1.04) rotate(-2deg); }
+  70% { transform: translateY(1%) scale(0.99) rotate(1deg); }
+  100% { transform: none; }
+}
+@keyframes fo-stamp {
+  from { opacity: 0; transform: scale(2.2) rotate(-14deg); }
+  to { opacity: 1; transform: rotate(4deg); }
+}
+@keyframes fo-burst {
+  from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.6); }
+  to { opacity: 0; transform: rotate(var(--a)) translateY(-130px) scale(1.2); }
+}
+@keyframes fo-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-26px); }
+}
+@keyframes fo-flip {
+  from { opacity: 0; transform: rotateX(80deg) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fo-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes fo-brush {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fo-animal-art img,
+  .fo-animal-art img.is-poked,
+  .fo-stamp,
+  .fo-burst i,
+  .fo-cloud,
+  .fo-pillar,
+  .fo-el-fill,
+  .fo-brush::after {
+    animation: none;
+  }
+}

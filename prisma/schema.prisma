@@ -814,3 +814,22 @@ model XmasCard {
 
   @@index([treeId])
 }
+
+// 2027 신년운세(/running/fortune) — AI 풀이 캐시. 같은 입력은 같은 풀이가 나오게 하고 재생성 비용을 막는다.
+// 이름·생년월일시 원본은 저장하지 않는다(key는 입력의 해시, ipHash는 하루 횟수 제한용 해시).
+model FortuneReading {
+  key      String @id
+  ipHash   String
+  animal   String // 일주 동물 키 (예: fire-rabbit) — 통계용
+  model    String
+  sections Json
+
+  // 공유 주소(/running/fortune/s/[shareId])에 보여줄 카드 — 이름, 일주 동물, 한 줄, 오행, 귀인만 담는다.
+  shareId String @unique
+  card    Json
+
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}
