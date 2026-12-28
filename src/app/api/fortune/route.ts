@@ -82,6 +82,8 @@ export async function POST(request: Request) {
         sheepLine: chart.sheepLine,
         noble: chart.noble.zodiacs,
         mates: chart.mates,
+        goodMonths: chart.goodMonths,
+        restMonth: chart.restMonth,
       };
       const saved = await prisma.fortuneReading
         .upsert({

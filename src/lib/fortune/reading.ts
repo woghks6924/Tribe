@@ -12,6 +12,9 @@ export type ShareCard = {
   sheepLine: string;
   noble: string[];
   mates: string[];
+  // 좋은 달·쉬어 갈 달 — 처음 버전에 저장된 카드에는 없다.
+  goodMonths?: number[];
+  restMonth?: number;
 };
 
 export const SECTION_TITLES = [
