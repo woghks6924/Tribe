@@ -83,16 +83,23 @@ export function parseSections(text: string): ReadingSection[] | null {
     .map((part) => {
       const nl = part.indexOf("\n");
       if (nl < 0) return null;
-      return { title: part.slice(0, nl).trim(), body: part.slice(nl + 1).trim() };
+      // 모델이 제목에 별표나 번호를 붙여도 받아들인다.
+      const title = part.slice(0, nl).replace(/[*#:]/g, "").replace(/^\d+[.)]\s*/, "").trim();
+      return { title, body: part.slice(nl + 1).trim() };
     })
     .filter((s): s is ReadingSection => !!s && s.body.length > 0);
   // 정해진 제목이 순서대로 다 있어야 한다.
   if (sections.length !== SECTION_TITLES.length) return null;
-  if (!sections.every((s, i) => s.title === SECTION_TITLES[i])) return null;
-  return sections;
+  if (!sections.every((s, i) => s.title === SECTION_TITLES[i] || s.title.endsWith(SECTION_TITLES[i]))) return null;
+  return sections.map((s, i) => ({ title: SECTION_TITLES[i], body: s.body }));
 }
 
-export class ReadingUnavailable extends Error {}
+// code: 화면에 작게 보여주는 원인 표시(no-key, api-401 등) — 비밀 값은 담지 않는다.
+export class ReadingUnavailable extends Error {
+  constructor(public code: string) {
+    super(code);
+  }
+}
 
 // 기본은 Haiku. 다른 모델로 바꾸려면 환경 변수 FORTUNE_MODEL에 모델 이름을 넣는다(예: claude-sonnet-5-6).
 // 그 경우 하루 FORTUNE_PRIMARY_DAILY건(기본 300)을 넘으면 그날 나머지는 Haiku로 쓴다.
@@ -119,7 +126,7 @@ export async function generateReading(chart: FortuneChart, model: string): Promi
               : `(${chart.name}) ANTHROPIC_API_KEY가 없어 개발 환경용 자리 채움 글을 보여주고 있어요. 실제 풀이는 키를 넣으면 나와요. 이 문단은 길이와 줄바꿈을 확인하기 위한 것이에요.`,
       }));
     }
-    throw new ReadingUnavailable("no api key");
+    throw new ReadingUnavailable("no-key");
   }
   const { system, user } = buildMessages(chart);
 
@@ -134,7 +141,7 @@ export async function generateReading(chart: FortuneChart, model: string): Promi
     if (!res.ok) {
       const detail = await res.text().catch(() => "");
       console.error("[fortune] anthropic error", res.status, detail.slice(0, 300));
-      throw new ReadingUnavailable(`anthropic ${res.status}`);
+      throw new ReadingUnavailable(`api-${res.status}`);
     }
     const data = (await res.json()) as { content?: { type: string; text?: string }[] };
     const text = (data.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
@@ -142,7 +149,7 @@ export async function generateReading(chart: FortuneChart, model: string): Promi
     if (sections) return sections;
     console.error("[fortune] unexpected reading format, attempt", attempt + 1);
   }
-  throw new ReadingUnavailable("bad format");
+  throw new ReadingUnavailable("format");
 }
 
 // 같은 입력은 같은 결과가 나오도록 입력을 해시로 바꿔 캐시 키로 쓴다. 원본 생년월일시는 저장하지 않는다.

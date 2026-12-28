@@ -98,9 +98,10 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ chart: view, sections, shareId });
   } catch (error) {
+    const code = error instanceof ReadingUnavailable ? error.code : "server";
     if (!(error instanceof ReadingUnavailable)) console.error("[fortune] reading failed", error);
     return NextResponse.json(
-      { error: "풀이를 쓰는 데 문제가 생겼어요. 잠시 뒤에 다시 눌러주세요.", chart: view },
+      { error: `풀이를 쓰는 데 문제가 생겼어요. 잠시 뒤에 다시 눌러주세요. (${code})`, chart: view },
       { status: 503 },
     );
   }
