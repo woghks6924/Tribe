@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChartView, Element, Pillar } from "@/lib/fortune/saju";
-import type { ReadingSection } from "@/lib/fortune/reading";
+import { type ReadingSection, TRAILER_MARK, completeSections, splitSections } from "@/lib/fortune/sections";
 import { ELEMENT_FILL, renderFortuneStory } from "./story-image";
 
 const INSTAGRAM_URL = "https://www.instagram.com/tri.be_seoul/";
@@ -30,8 +30,7 @@ type Form = {
   month: string;
   day: string;
   timeUnknown: boolean;
-  hour: string;
-  minute: string;
+  time: string; // "HH:MM" (24시간)
 };
 
 const EMPTY: Form = {
@@ -42,8 +41,7 @@ const EMPTY: Form = {
   month: "",
   day: "",
   timeUnknown: false,
-  hour: "",
-  minute: "0",
+  time: "",
 };
 
 // 민화풍 구름 — 첫 화면에서 천천히 흘러간다.
@@ -113,6 +111,8 @@ export function FortuneApp() {
   const [sections, setSections] = useState<ReadingSection[] | null>(null);
   const [readingError, setReadingError] = useState("");
   const [writingLine, setWritingLine] = useState(0);
+  // 풀이가 흘러오는 중인지 — 오는 대로 화면에 보여준다.
+  const [streaming, setStreaming] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [artOk, setArtOk] = useState(true);
   const [share, setShare] = useState<{ blob: Blob; src: string } | null>(null);
@@ -132,7 +132,8 @@ export function FortuneApp() {
     }
   }, []);
 
-  const writing = !!chart && !sections && !readingError;
+  const writing = !!chart && !readingError && (streaming || !sections);
+  const done = !!sections && !streaming;
   useEffect(() => {
     if (!writing) return;
     const id = setInterval(() => setWritingLine((n) => (n + 1) % WRITING_LINES.length), 2600);
@@ -149,36 +150,76 @@ export function FortuneApp() {
       year: Number(form.year),
       month: Number(form.month),
       day: Number(form.day),
-      hour: form.timeUnknown || form.hour === "" ? null : Number(form.hour),
-      minute: Number(form.minute),
+      hour: form.timeUnknown || !form.time ? null : Number(form.time.slice(0, 2)),
+      minute: form.timeUnknown || !form.time ? 0 : Number(form.time.slice(3, 5)),
     }),
     [form],
   );
 
-  const fetchReading = useCallback(async () => {
-    setReadingError("");
-    setSections(null);
-    try {
-      const res = await fetch("/api/fortune", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...payload(), stage: "reading" }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        sections?: ReadingSection[];
-        shareId?: string | null;
-        error?: string;
+  // attempt: 형식이 어긋났거나 중간에 끊기면 한 번만 조용히 다시 시도한다.
+  const fetchReading = useCallback(
+    async (attempt = 0): Promise<void> => {
+      setReadingError("");
+      setSections(null);
+      setStreaming(false);
+      const fail = (message: string, retryable: boolean) => {
+        setStreaming(false);
+        if (retryable && attempt === 0) return fetchReading(1);
+        setSections(null);
+        setReadingError(message);
       };
-      if (!res.ok || !data.sections) {
-        setReadingError(data.error ?? "풀이를 불러오지 못했어요. 잠시 뒤에 다시 눌러주세요.");
-        return;
+      try {
+        const res = await fetch("/api/fortune", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...payload(), stage: "reading" }),
+        });
+
+        // 저장된 풀이(또는 오류)는 JSON으로 한 번에 온다.
+        if ((res.headers.get("content-type") ?? "").includes("application/json")) {
+          const data = (await res.json().catch(() => ({}))) as {
+            sections?: ReadingSection[];
+            shareId?: string | null;
+            error?: string;
+          };
+          if (!res.ok || !data.sections) return fail(data.error ?? "풀이를 불러오지 못했어요. 잠시 뒤에 다시 눌러주세요.", false);
+          setSections(data.sections);
+          setShareId(data.shareId ?? null);
+          return;
+        }
+        if (!res.ok || !res.body) return fail("풀이를 불러오지 못했어요. 잠시 뒤에 다시 눌러주세요.", true);
+
+        // 새로 쓰는 풀이는 글이 오는 대로 보여준다.
+        setStreaming(true);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let received = "";
+        for (;;) {
+          const { done: finished, value } = await reader.read();
+          if (finished) break;
+          received += decoder.decode(value, { stream: true });
+          const mark = received.indexOf(TRAILER_MARK);
+          // 쓰다 만 제목 줄("## 타고난 기")은 다 올 때까지 보여주지 않는다.
+          const soFar = (mark >= 0 ? received.slice(0, mark) : received).replace(/\n#[^\n]*$/, "");
+          const partial = splitSections(soFar);
+          if (partial.length > 0) setSections(partial);
+        }
+        const mark = received.indexOf(TRAILER_MARK);
+        if (mark < 0) return fail("풀이를 받다가 연결이 끊겼어요. 다시 눌러주세요.", true);
+        const result = JSON.parse(received.slice(mark + 1)) as { ok?: boolean; shareId?: string | null; error?: string; code?: string };
+        const complete = completeSections(received.slice(0, mark));
+        if (!result.ok || !complete) {
+          return fail(result.error ?? "풀이를 불러오지 못했어요. 다시 눌러주세요.", result.code === "format" || result.code === "timeout");
+        }
+        setSections(complete);
+        setShareId(result.shareId ?? null);
+        setStreaming(false);
+      } catch {
+        return fail("연결이 끊겼어요. 다시 눌러주세요.", true);
       }
-      setSections(data.sections);
-      setShareId(data.shareId ?? null);
-    } catch {
-      setReadingError("연결이 끊겼어요. 다시 눌러주세요.");
-    }
-  }, [payload]);
+    },
+    [payload],
+  );
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -186,7 +227,9 @@ export function FortuneApp() {
     setError("");
     if (!form.name.trim()) return setError("이름을 적어주세요.");
     if (!form.year || !form.month || !form.day) return setError("생년월일을 골라주세요.");
-    if (!form.timeUnknown && form.hour === "") return setError("태어난 시간을 고르거나 '모름'에 체크해주세요.");
+    if (!form.timeUnknown && !/^\d{2}:\d{2}$/.test(form.time)) {
+      return setError("태어난 시간을 입력하거나 '태어난 시간을 몰라요'에 체크해주세요.");
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/fortune", {
@@ -364,35 +407,15 @@ export function FortuneApp() {
 
             <div className="fo-field">
               <span className="fo-label">태어난 시간</span>
-              <div className="fo-row fo-row-2">
-                <select
-                  className="fo-select"
-                  aria-label="태어난 시"
-                  value={form.hour}
-                  disabled={form.timeUnknown}
-                  onChange={(e) => set("hour", e.target.value)}
-                >
-                  <option value="">시</option>
-                  {Array.from({ length: 24 }, (_, h) => h).map((h) => (
-                    <option key={h} value={h}>
-                      {h < 12 ? "오전" : "오후"} {h % 12 === 0 ? 12 : h % 12}시
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className="fo-select"
-                  aria-label="태어난 분"
-                  value={form.minute}
-                  disabled={form.timeUnknown}
-                  onChange={(e) => set("minute", e.target.value)}
-                >
-                  {Array.from({ length: 12 }, (_, i) => i * 5).map((m) => (
-                    <option key={m} value={m}>
-                      {m}분
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <input
+                type="time"
+                className="fo-input fo-time"
+                aria-label="태어난 시간"
+                value={form.time}
+                disabled={form.timeUnknown}
+                onChange={(e) => set("time", e.target.value)}
+              />
+              <p className="fo-note">칸을 눌러 시와 분을 직접 입력하세요. 분 단위까지 적을 수 있어요.</p>
               <label className="fo-check">
                 <input type="checkbox" checked={form.timeUnknown} onChange={(e) => set("timeUnknown", e.target.checked)} />
                 태어난 시간을 몰라요
@@ -527,14 +550,6 @@ export function FortuneApp() {
             </p>
           </section>
 
-          {writing && (
-            <div className="fo-writing" role="status">
-              <div className="fo-brush" aria-hidden />
-              <span>{WRITING_LINES[writingLine]}</span>
-              <span className="fo-note">풀이는 30초쯤 걸려요.</span>
-            </div>
-          )}
-
           {readingError && (
             <div className="fo-card fo-form">
               <p role="alert" className="fo-error">
@@ -555,7 +570,7 @@ export function FortuneApp() {
                 </article>
               ))}
 
-              {unlocked ? (
+              {sections.length <= FREE_SECTIONS ? null : unlocked ? (
                 sections.slice(FREE_SECTIONS).map((s) => (
                   <article key={s.title} className="fo-section">
                     <h3>{s.title}</h3>
@@ -605,7 +620,15 @@ export function FortuneApp() {
             </section>
           )}
 
-          {sections && (
+          {writing && (
+            <div className="fo-writing" role="status">
+              <div className="fo-brush" aria-hidden />
+              <span>{WRITING_LINES[writingLine]}</span>
+              <span className="fo-note">{streaming ? "쓰는 대로 보여 드리고 있어요." : "풀이는 30초쯤 걸려요."}</span>
+            </div>
+          )}
+
+          {done && (
             <div className="fo-actions">
               <button type="button" className="fo-btn fo-btn-ink" onClick={() => void openShare()}>
                 스토리용 이미지 만들기
@@ -645,7 +668,7 @@ export function FortuneApp() {
         </>
       )}
 
-      {chart && sections && (
+      {chart && done && (
         <a className="fo-follow-bar" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setVisited(true)}>
           <span>
             <b>TRI.BE RUN CLUB</b> 새해 러닝 소식 받기
