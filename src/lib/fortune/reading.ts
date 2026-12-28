@@ -2,6 +2,7 @@
 
 import { createHash } from "node:crypto";
 import type { Element, FortuneChart, FortuneInput } from "./saju";
+import { SECTION_TITLES } from "./sections";
 
 // 공유 주소에 보여줄 카드(저장되는 값). 생년월일시와 여덟 글자는 담지 않는다.
 export type ShareCard = {
@@ -17,22 +18,7 @@ export type ShareCard = {
   restMonth?: number;
 };
 
-export const SECTION_TITLES = [
-  "한 줄",
-  "타고난 기질",
-  "2027 총운",
-  "일",
-  "재물",
-  "사랑",
-  "결혼",
-  "건강",
-  "사업",
-  "진급",
-  "월별 한눈에",
-  "행운 아이템",
-] as const;
-
-export type ReadingSection = { title: string; body: string };
+export { SECTION_TITLES, type ReadingSection } from "./sections";
 
 const SYSTEM = `당신은 "2027 신년운세" 사이트에서 사주 풀이를 써 주는 역할입니다.
 사주 계산은 이미 끝났습니다. 계산을 다시 하거나 글자를 바꾸지 말고, 주어진 "풀이 근거"만 바탕으로 씁니다. 근거에 없는 사실(직업, 가족, 연애 상태, 성별, 나이)을 지어내지 않습니다.
@@ -80,23 +66,6 @@ export function buildMessages(chart: FortuneChart) {
   };
 }
 
-export function parseSections(text: string): ReadingSection[] | null {
-  const parts = text.split(/^##\s+/m).slice(1);
-  const sections = parts
-    .map((part) => {
-      const nl = part.indexOf("\n");
-      if (nl < 0) return null;
-      // 모델이 제목에 별표나 번호를 붙여도 받아들인다.
-      const title = part.slice(0, nl).replace(/[*#:]/g, "").replace(/^\d+[.)]\s*/, "").trim();
-      return { title, body: part.slice(nl + 1).trim() };
-    })
-    .filter((s): s is ReadingSection => !!s && s.body.length > 0);
-  // 정해진 제목이 순서대로 다 있어야 한다.
-  if (sections.length !== SECTION_TITLES.length) return null;
-  if (!sections.every((s, i) => s.title === SECTION_TITLES[i] || s.title.endsWith(SECTION_TITLES[i]))) return null;
-  return sections.map((s, i) => ({ title: SECTION_TITLES[i], body: s.body }));
-}
-
 // code: 화면에 작게 보여주는 원인 표시(no-key, api-401 등) — 비밀 값은 담지 않는다.
 export class ReadingUnavailable extends Error {
   constructor(public code: string) {
@@ -114,45 +83,88 @@ export function pickModel(usedToday: number): string {
   return usedToday >= limit ? HAIKU : primary;
 }
 
-export async function generateReading(chart: FortuneChart, model: string): Promise<ReadingSection[]> {
+// 키가 없는 개발 환경에서 화면을 볼 수 있게 하는 자리 채움 글.
+export function devSampleText(chart: FortuneChart): string {
+  return SECTION_TITLES.map((title) => {
+    const body =
+      title === "한 줄"
+        ? "개발 환경 자리 채움 문장이에요."
+        : title === "월별 한눈에" || title === "행운 아이템"
+          ? "- 자리 채움 한 줄\n- 자리 채움 두 줄\n- 자리 채움 세 줄"
+          : `(${chart.name}) ANTHROPIC_API_KEY가 없어 개발 환경용 자리 채움 글을 보여주고 있어요. 실제 풀이는 키를 넣으면 나와요.`;
+    return `## ${title}\n${body}`;
+  }).join("\n\n");
+}
+
+// 풀이를 쓰게 하고, 글이 나오는 대로 onText로 넘긴다. 다 쓴 전체 글을 돌려준다.
+// 한 번에 받지 않고 흘려 받는 이유: 3,000자 풀이는 수십 초가 걸려서, 기다리는 동안 화면에 글이 보여야 하고
+// 중간에 연결이 끊긴 것으로 처리되지 않아야 한다.
+export async function streamReading(chart: FortuneChart, model: string, onText: (text: string) => void): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    // 개발 환경에서는 키 없이도 화면을 볼 수 있게 자리 채움 글을 돌려준다(배포 환경에서는 오류).
     if (process.env.NODE_ENV !== "production") {
-      return SECTION_TITLES.map((title) => ({
-        title,
-        body:
-          title === "한 줄"
-            ? "개발 환경 자리 채움 문장이에요."
-            : title === "월별 한눈에" || title === "행운 아이템"
-              ? "- 자리 채움 한 줄\n- 자리 채움 두 줄\n- 자리 채움 세 줄"
-              : `(${chart.name}) ANTHROPIC_API_KEY가 없어 개발 환경용 자리 채움 글을 보여주고 있어요. 실제 풀이는 키를 넣으면 나와요. 이 문단은 길이와 줄바꿈을 확인하기 위한 것이에요.`,
-      }));
+      const sample = devSampleText(chart);
+      onText(sample);
+      return sample;
     }
     throw new ReadingUnavailable("no-key");
   }
   const { system, user } = buildMessages(chart);
-
-  // 형식이 어긋나면 한 번만 다시 쓴다.
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+  let res: Response;
+  try {
+    // ANTHROPIC_BASE_URL: 기본 주소 대신 다른 주소(게이트웨이, 로컬 시험용)를 쓸 때만 넣는다.
+    res = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model, max_tokens: 6000, system, messages: [{ role: "user", content: user }] }),
-      signal: AbortSignal.timeout(100_000),
+      body: JSON.stringify({ model, max_tokens: 6000, stream: true, system, messages: [{ role: "user", content: user }] }),
+      signal: AbortSignal.timeout(110_000),
     });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error("[fortune] anthropic error", res.status, detail.slice(0, 300));
-      throw new ReadingUnavailable(`api-${res.status}`);
-    }
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = (data.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
-    const sections = parseSections(text);
-    if (sections) return sections;
-    console.error("[fortune] unexpected reading format, attempt", attempt + 1);
+  } catch {
+    throw new ReadingUnavailable("timeout");
   }
-  throw new ReadingUnavailable("format");
+  if (!res.ok || !res.body) {
+    const detail = await res.text().catch(() => "");
+    console.error("[fortune] anthropic error", res.status, detail.slice(0, 300));
+    throw new ReadingUnavailable(`api-${res.status}`);
+  }
+
+  // SSE: "data: {json}" 줄마다 사건 하나. 글 조각은 content_block_delta의 text_delta로 온다.
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  let full = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split("\n");
+      pending = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        let event: { type?: string; delta?: { type?: string; text?: string }; error?: { type?: string } };
+        try {
+          event = JSON.parse(payload);
+        } catch {
+          continue;
+        }
+        if (event.type === "error") {
+          console.error("[fortune] anthropic stream error", event.error?.type);
+          throw new ReadingUnavailable(`api-${event.error?.type ?? "stream"}`);
+        }
+        if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
+          full += event.delta.text;
+          onText(event.delta.text);
+        }
+      }
+    }
+  } catch (error) {
+    if (error instanceof ReadingUnavailable) throw error;
+    throw new ReadingUnavailable("timeout");
+  }
+  return full;
 }
 
 // 같은 입력은 같은 결과가 나오도록 입력을 해시로 바꿔 캐시 키로 쓴다. 원본 생년월일시는 저장하지 않는다.

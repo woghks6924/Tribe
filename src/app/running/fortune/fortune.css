@@ -137,6 +137,18 @@
   outline: 2px solid var(--fo-seal);
   outline-offset: 2px;
 }
+.fo-time {
+  -webkit-appearance: none;
+  appearance: none;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.fo-time::-webkit-date-and-time-value {
+  text-align: left;
+}
+.fo-input:disabled {
+  opacity: 0.45;
+}
 .fo-row {
   display: grid;
   gap: 8px;
