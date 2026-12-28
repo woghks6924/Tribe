@@ -127,7 +127,8 @@ export type FortuneChart = {
   dayMaster: { stem: string; ko: string; element: Element; image: string };
   elements: Record<Element, number>;
   strength: Strength;
-  animal: { key: string; label: string; element: Element }; // 일주 동물 — 예: 붉은 토끼
+  animal: { key: string; label: string; element: Element }; // 일주 동물(태어난 날) — 예: 붉은 토끼
+  zodiac: string; // 띠(태어난 해) — 예: 흰 양. 일주 동물과 다를 수 있다.
   sheepLine: string; // 2027 붉은 양과의 사이
   noble: { zodiacs: string[]; yearIsNoble: boolean }; // 천을귀인 띠, 올해(양띠 해)가 귀인의 해인지
   mates: string[]; // 잘 맞는 띠(태어난 날 기준 합)
@@ -262,6 +263,9 @@ export function buildChart(input: FortuneInput): FortuneChart | null {
     element: dayElement,
   };
 
+  // 띠 — 태어난 해(입춘 기준)의 동물
+  const zodiacLabel = `${ELEMENT_COLOR_KO[stemElement(pillars.year!.stem)]} ${ANIMAL_KO[BRANCHES.indexOf(pillars.year!.branch)]}`;
+
   // 2027년(丁未)의 기운
   const yearStemGroup = groupOf(dayElement, stemElement(YEAR_STEM));
   const yearBranchGroup = groupOf(dayElement, stemElement(BRANCH_MAIN_STEM[BRANCHES.indexOf(YEAR_BRANCH)]));
@@ -348,7 +352,7 @@ export function buildChart(input: FortuneInput): FortuneChart | null {
     `사주 여덟 글자: 태어난 해 ${ko(pillars.year)} / 달 ${ko(pillars.month)} / 날 ${ko(pillars.day)} / 시 ${ko(pillars.hour)}`,
     hourKnown ? "" : "태어난 시간을 몰라 시의 기운은 빼고 풀이한다. '앞날과 결과물의 자리'는 언급하지 않는다.",
     `나를 뜻하는 글자: ${dayStem}(${STEM_KO[STEMS.indexOf(dayStem)]}) — ${ELEMENT_KO[dayElement]}의 기운, ${DAY_MASTER_IMAGE[STEMS.indexOf(dayStem)]} 같은 사람. ${season}${timeOfDay ? ` ${timeOfDay}` : ""}에 태어났다.`,
-    `일주 동물 캐릭터: ${animal.label}`,
+    `일주 동물 캐릭터(태어난 날 기준): ${animal.label}. 띠(태어난 해 기준)는 ${zodiacLabel}. 풀이에서 부르는 동물은 일주 동물이다.`,
     `오행 개수: ${ELEMENTS.map((e) => `${ELEMENT_KO[e]} ${elements[e]}`).join(", ")}`,
     `내 힘의 세기: ${strengthPlain[strength]}`,
     `사주에서 가장 많은 기운: ${GROUP_PLAIN[topGroup]} — ${groupCount[topGroup]}개`,
@@ -379,6 +383,7 @@ export function buildChart(input: FortuneInput): FortuneChart | null {
     elements,
     strength,
     animal,
+    zodiac: zodiacLabel,
     sheepLine,
     noble,
     mates,

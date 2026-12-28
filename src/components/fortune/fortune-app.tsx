@@ -450,6 +450,11 @@ export function FortuneApp() {
               <h1 className="fo-animal-name">{chart.animal.label}</h1>
               {oneLine && <p className="fo-oneline">“{oneLine}”</p>}
               <p className="fo-sheep">{chart.sheepLine}</p>
+              <p className="fo-zodiac">
+                띠는 <b>{chart.zodiac}</b>, 일주 동물은 <b>{chart.animal.label}</b>
+                <br />
+                띠는 태어난 해로, 일주 동물은 태어난 날로 정해져서 서로 다를 수 있어요.
+              </p>
             </div>
           </section>
 

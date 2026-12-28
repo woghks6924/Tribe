@@ -346,6 +346,18 @@
   margin: 0;
 }
 
+.fo-zodiac {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--fo-line);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--fo-faint);
+}
+.fo-zodiac b {
+  color: var(--fo-ink);
+}
+
 /* 여덟 글자 */
 .fo-pillars {
   display: grid;
