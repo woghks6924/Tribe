@@ -21,12 +21,13 @@ export function SiteChrome({
 }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
-  // /running/christmas는 러닝 공지와 달리 자체 화면(어두운 배경·자체 로고)을 가진 독립 페이지다.
+  // /running/christmas, /running/fortune은 러닝 공지와 달리 자체 화면(자체 배경·로고)을 가진 독립 페이지다.
   const isStandaloneTool =
     pathname.startsWith("/wod-admin") ||
     pathname.startsWith("/wod-display") ||
     pathname.startsWith("/race") ||
-    pathname.startsWith("/running/christmas");
+    pathname.startsWith("/running/christmas") ||
+    pathname.startsWith("/running/fortune");
   // 러닝 신청 공지는 쇼핑몰 내비게이션 없이 공지만 딱 보이는 독립 페이지로 노출한다.
   const isMinimalChrome = pathname.startsWith("/running");
 

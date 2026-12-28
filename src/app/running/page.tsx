@@ -61,6 +61,12 @@ export default async function RunningEventsPage() {
               WOD Display
             </Link>
             {showXmas && <XmasEntryButton />}
+            <Link
+              href="/running/fortune"
+              className="w-fit cursor-pointer border border-[#c63d2b] bg-[#c63d2b] px-3 py-1.5 text-xs font-bold tracking-[0.06em] text-white! uppercase transition-colors hover:bg-[#1f1b16]"
+            >
+              2027 운세
+            </Link>
           </div>
         </div>
       </div>
