@@ -52,12 +52,12 @@ const SYSTEM = `당신은 "2027 신년운세" 사이트에서 사주 풀이를 �
 ## 건강
 ## 사업
 ## 진급
-(위 아홉 섹션은 각각 4~5문장, 한 문단)
+(위 아홉 섹션은 각각 3~4문장, 한 문단)
 ## 월별 한눈에
 (코드가 고른 좋은 달 2개와 쉬어 갈 달 1개를 포함해 다섯 달을 "- N월: 한 줄" 형식으로, 달 순서대로)
 ## 행운 아이템
 ("- 행운의 색: …", "- 행운의 숫자: …", "- 한마디: …" 세 줄. 색은 나에게 부족하거나 도움이 되는 기운의 색에서 고릅니다: 나무=푸른색, 불=붉은색, 흙=노란색, 쇠=흰색, 물=검은색·남색.)
-전체 분량은 한글 2,400~3,000자입니다.`;
+전체 분량은 한글 1,900~2,300자입니다. 이보다 길어지면 뒤쪽 섹션이 잘리니, 마지막 "행운 아이템"까지 반드시 다 씁니다.`;
 
 export function buildMessages(chart: FortuneChart) {
   return {
@@ -96,15 +96,18 @@ export function devSampleText(chart: FortuneChart): string {
   }).join("\n\n");
 }
 
-// 풀이를 쓰게 하고, 글이 나오는 대로 onText로 넘긴다. 다 쓴 전체 글을 돌려준다.
-// 한 번에 받지 않고 흘려 받는 이유: 3,000자 풀이는 수십 초가 걸려서, 기다리는 동안 화면에 글이 보여야 하고
-// 중간에 연결이 끊긴 것으로 처리되지 않아야 한다.
-export async function streamReading(chart: FortuneChart, model: string, onText: (text: string) => void): Promise<string> {
+// 풀이를 쓰게 하고, 글이 쌓이는 대로 onProgress로 지금까지의 전체 글을 넘긴다. 다 쓴 전체 글을 돌려준다.
+// 길이 제한(max_tokens)에 걸려 중간에 끊기면 "length" 오류로 알린다 — 끊긴 글을 완성본으로 저장하지 않기 위해서다.
+export async function streamReading(
+  chart: FortuneChart,
+  model: string,
+  onProgress: (textSoFar: string) => void,
+): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
       const sample = devSampleText(chart);
-      onText(sample);
+      onProgress(sample);
       return sample;
     }
     throw new ReadingUnavailable("no-key");
@@ -116,8 +119,9 @@ export async function streamReading(chart: FortuneChart, model: string, onText: 
     res = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model, max_tokens: 6000, stream: true, system, messages: [{ role: "user", content: user }] }),
-      signal: AbortSignal.timeout(110_000),
+      // 한글은 글자당 토큰이 많이 든다(2,300자면 6,000토큰 안팎). 넉넉히 잡아 끝까지 쓰게 한다.
+      body: JSON.stringify({ model, max_tokens: 10000, stream: true, system, messages: [{ role: "user", content: user }] }),
+      signal: AbortSignal.timeout(100_000),
     });
   } catch {
     throw new ReadingUnavailable("timeout");
@@ -128,11 +132,12 @@ export async function streamReading(chart: FortuneChart, model: string, onText: 
     throw new ReadingUnavailable(`api-${res.status}`);
   }
 
-  // SSE: "data: {json}" 줄마다 사건 하나. 글 조각은 content_block_delta의 text_delta로 온다.
+  // SSE: "data: {json}" 줄마다 사건 하나. 글 조각은 content_block_delta의 text_delta로, 끝난 이유는 message_delta로 온다.
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let pending = "";
   let full = "";
+  let stopReason = "";
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -144,7 +149,11 @@ export async function streamReading(chart: FortuneChart, model: string, onText: 
         if (!line.startsWith("data:")) continue;
         const payload = line.slice(5).trim();
         if (!payload || payload === "[DONE]") continue;
-        let event: { type?: string; delta?: { type?: string; text?: string }; error?: { type?: string } };
+        let event: {
+          type?: string;
+          delta?: { type?: string; text?: string; stop_reason?: string };
+          error?: { type?: string };
+        };
         try {
           event = JSON.parse(payload);
         } catch {
@@ -154,15 +163,24 @@ export async function streamReading(chart: FortuneChart, model: string, onText: 
           console.error("[fortune] anthropic stream error", event.error?.type);
           throw new ReadingUnavailable(`api-${event.error?.type ?? "stream"}`);
         }
+        if (event.type === "message_delta" && event.delta?.stop_reason) stopReason = event.delta.stop_reason;
         if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
           full += event.delta.text;
-          onText(event.delta.text);
+          onProgress(full);
         }
       }
     }
   } catch (error) {
     if (error instanceof ReadingUnavailable) throw error;
     throw new ReadingUnavailable("timeout");
+  }
+  if (stopReason === "max_tokens") {
+    console.error("[fortune] reading cut off by max_tokens, chars:", full.length);
+    throw new ReadingUnavailable("length");
+  }
+  if (stopReason && stopReason !== "end_turn" && stopReason !== "stop_sequence") {
+    console.error("[fortune] unexpected stop reason", stopReason);
+    throw new ReadingUnavailable(`stop-${stopReason}`);
   }
   return full;
 }

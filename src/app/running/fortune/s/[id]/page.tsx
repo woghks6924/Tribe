@@ -16,9 +16,11 @@ const SHARED_TITLES = ["타고난 기질", "2027 총운"];
 async function loadShared(id: string): Promise<{ card: ShareCard; sections: ReadingSection[] } | null> {
   if (!/^[A-Za-z0-9_-]{6,24}$/.test(id)) return null;
   const row = await prisma.fortuneReading
-    .findUnique({ where: { shareId: id }, select: { card: true, sections: true } })
+    .findUnique({ where: { shareId: id }, select: { card: true, sections: true, model: true } })
     .catch(() => null);
-  if (!row?.card) return null;
+  // 쓰는 중이거나 실패한 풀이는 공유 페이지로 보여주지 않는다.
+  if (!row?.card || row.model === "pending" || row.model.startsWith("failed:")) return null;
+  if (typeof (row.card as { name?: unknown }).name !== "string") return null;
   const all = Array.isArray(row.sections) ? (row.sections as ReadingSection[]) : [];
   return { card: row.card as ShareCard, sections: all.filter((s) => SHARED_TITLES.includes(s.title)) };
 }

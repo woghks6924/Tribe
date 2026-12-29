@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChartView, Element, Pillar } from "@/lib/fortune/saju";
-import { type ReadingSection, TRAILER_MARK, completeSections, splitSections } from "@/lib/fortune/sections";
+import type { ReadingSection } from "@/lib/fortune/sections";
 import { ELEMENT_FILL, renderFortuneStory } from "./story-image";
 
 const INSTAGRAM_URL = "https://www.instagram.com/tri.be_seoul/";
@@ -104,6 +104,8 @@ function SectionBody({ body }: { body: string }) {
 
 export function FortuneApp() {
   const rootRef = useRef<HTMLDivElement>(null);
+  // 풀이를 묻는 되풀이를 구분하는 번호 — 새로 시작하거나 처음으로 돌아가면 이전 되풀이는 멈춘다.
+  const runRef = useRef(0);
   const [form, setForm] = useState<Form>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -156,66 +158,69 @@ export function FortuneApp() {
     [form],
   );
 
-  // attempt: 형식이 어긋났거나 중간에 끊기면 한 번만 조용히 다시 시도한다.
+  // 풀이는 서버가 뒤에서 쓰고, 화면은 1.5초마다 "어디까지 썼는지" 물어서 보여준다.
+  // 그래서 기다리는 동안 다른 앱에 다녀오거나 화면이 꺼져도, 돌아오면 이어서 보인다.
+  // retry: 실패한 풀이를 새로 써 달라고 할 때 true.
   const fetchReading = useCallback(
-    async (attempt = 0): Promise<void> => {
+    async (retry = false): Promise<void> => {
+      const run = ++runRef.current;
+      const alive = () => runRef.current === run;
       setReadingError("");
       setSections(null);
       setStreaming(false);
-      const fail = (message: string, retryable: boolean) => {
+
+      const started = Date.now();
+      let askRetry = retry;
+      let autoRetryLeft = !retry; // 실패하면 한 번은 조용히 다시 쓴다.
+      let networkFailures = 0;
+      const fail = (message: string) => {
+        if (!alive()) return;
         setStreaming(false);
-        if (retryable && attempt === 0) return fetchReading(1);
         setSections(null);
         setReadingError(message);
       };
-      try {
-        const res = await fetch("/api/fortune", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ...payload(), stage: "reading" }),
-        });
 
-        // 저장된 풀이(또는 오류)는 JSON으로 한 번에 온다.
-        if ((res.headers.get("content-type") ?? "").includes("application/json")) {
-          const data = (await res.json().catch(() => ({}))) as {
-            sections?: ReadingSection[];
-            shareId?: string | null;
-            error?: string;
-          };
-          if (!res.ok || !data.sections) return fail(data.error ?? "풀이를 불러오지 못했어요. 잠시 뒤에 다시 눌러주세요.", false);
+      while (alive()) {
+        let res: Response;
+        let data: { status?: string; sections?: ReadingSection[]; shareId?: string | null; error?: string };
+        try {
+          res = await fetch("/api/fortune", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ...payload(), stage: "reading", retry: askRetry }),
+          });
+          data = await res.json();
+          networkFailures = 0;
+        } catch {
+          // 잠깐 끊긴 것(다른 앱에 다녀옴, 신호 약함)은 기다렸다가 이어서 묻는다. 풀이는 서버에서 계속 써지고 있다.
+          networkFailures += 1;
+          if (networkFailures > 20) return fail("연결이 계속 끊겨요. 잠시 뒤에 다시 눌러주세요.");
+          await new Promise((r) => setTimeout(r, 2000));
+          continue;
+        }
+        if (!alive()) return;
+        askRetry = false;
+
+        if (!res.ok) return fail(data.error ?? "풀이를 불러오지 못했어요. 잠시 뒤에 다시 눌러주세요.");
+        if (data.status === "done" && data.sections) {
           setSections(data.sections);
           setShareId(data.shareId ?? null);
+          setStreaming(false);
           return;
         }
-        if (!res.ok || !res.body) return fail("풀이를 불러오지 못했어요. 잠시 뒤에 다시 눌러주세요.", true);
-
-        // 새로 쓰는 풀이는 글이 오는 대로 보여준다.
+        if (data.status === "error") {
+          if (autoRetryLeft) {
+            autoRetryLeft = false;
+            askRetry = true;
+            continue;
+          }
+          return fail(data.error ?? "풀이를 불러오지 못했어요. 다시 눌러주세요.");
+        }
+        // 쓰는 중 — 지금까지 쓴 글을 보여준다.
         setStreaming(true);
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let received = "";
-        for (;;) {
-          const { done: finished, value } = await reader.read();
-          if (finished) break;
-          received += decoder.decode(value, { stream: true });
-          const mark = received.indexOf(TRAILER_MARK);
-          // 쓰다 만 제목 줄("## 타고난 기")은 다 올 때까지 보여주지 않는다.
-          const soFar = (mark >= 0 ? received.slice(0, mark) : received).replace(/\n#[^\n]*$/, "");
-          const partial = splitSections(soFar);
-          if (partial.length > 0) setSections(partial);
-        }
-        const mark = received.indexOf(TRAILER_MARK);
-        if (mark < 0) return fail("풀이를 받다가 연결이 끊겼어요. 다시 눌러주세요.", true);
-        const result = JSON.parse(received.slice(mark + 1)) as { ok?: boolean; shareId?: string | null; error?: string; code?: string };
-        const complete = completeSections(received.slice(0, mark));
-        if (!result.ok || !complete) {
-          return fail(result.error ?? "풀이를 불러오지 못했어요. 다시 눌러주세요.", result.code === "format" || result.code === "timeout");
-        }
-        setSections(complete);
-        setShareId(result.shareId ?? null);
-        setStreaming(false);
-      } catch {
-        return fail("연결이 끊겼어요. 다시 눌러주세요.", true);
+        if (data.sections && data.sections.length > 0) setSections(data.sections);
+        if (Date.now() - started > 240_000) return fail("풀이가 너무 오래 걸려요. 잠시 뒤에 다시 눌러주세요.");
+        await new Promise((r) => setTimeout(r, 1500));
       }
     },
     [payload],
@@ -254,6 +259,8 @@ export function FortuneApp() {
   }
 
   function reset() {
+    runRef.current += 1;
+    setStreaming(false);
     setChart(null);
     setSections(null);
     setReadingError("");
@@ -555,7 +562,7 @@ export function FortuneApp() {
               <p role="alert" className="fo-error">
                 {readingError}
               </p>
-              <button type="button" className="fo-btn fo-btn-ink" onClick={() => void fetchReading()}>
+              <button type="button" className="fo-btn fo-btn-ink" onClick={() => void fetchReading(true)}>
                 풀이 다시 불러오기
               </button>
             </div>
@@ -624,7 +631,9 @@ export function FortuneApp() {
             <div className="fo-writing" role="status">
               <div className="fo-brush" aria-hidden />
               <span>{WRITING_LINES[writingLine]}</span>
-              <span className="fo-note">{streaming ? "쓰는 대로 보여 드리고 있어요." : "풀이는 30초쯤 걸려요."}</span>
+              <span className="fo-note">
+                {streaming ? "쓰는 대로 보여 드리고 있어요. 다른 앱에 다녀와도 이어서 써져요." : "풀이는 30초쯤 걸려요."}
+              </span>
             </div>
           )}
 
