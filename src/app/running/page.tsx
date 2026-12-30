@@ -63,6 +63,12 @@ export default async function RunningEventsPage() {
             >
               2027 운세
             </Link>
+            <Link
+              href="/running/sport-type"
+              className="w-fit cursor-pointer border border-[#151515] bg-[#ffd21f] px-3 py-1.5 text-xs font-bold tracking-[0.06em] text-[#151515]! uppercase transition-colors hover:bg-[#151515] hover:text-white!"
+            >
+              운동 유형 테스트
+            </Link>
           </div>
         </div>
       </div>
