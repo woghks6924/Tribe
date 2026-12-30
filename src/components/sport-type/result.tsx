@@ -7,6 +7,7 @@ import { buzz, fireConfetti, prefersReducedMotion } from "./effects";
 import { renderSportTypeStory } from "./story-image";
 
 const BASE = "/running/sport-type";
+const INSTAGRAM = "https://www.instagram.com/tri.be_seoul/";
 
 function Mate({ kind, slug, why, extra }: { kind: string; slug: string; why: string; extra?: string }) {
   const mate = typeBySlug(slug);
@@ -41,6 +42,7 @@ export function SportTypeResult({
   const [statsOn, setStatsOn] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const best = typeBySlug(type.best);
 
   useEffect(() => {
     const id = window.setTimeout(() => setStatsOn(true), 350);
@@ -192,6 +194,27 @@ export function SportTypeResult({
         </div>
       </section>
 
+      <section className="st-box st-panel st-follow st-rise" aria-label="TRI.BE RUN CLUB 인스타그램">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 정적 그림 */}
+        <img src={`/sport-type/${best?.slug ?? type.best}.webp`} alt="" loading="lazy" />
+        <div>
+          <h2 className="st-display">찰떡 파트너, 어디서 찾지?</h2>
+          <p>
+            {best ? `${best.title} 같은 사람` : "같이 운동할 사람"}, TRI.BE RUN CLUB에 있을지도 몰라요. 같이 뛰는 소식과 다음
+            테스트는 인스타그램에 올라옵니다.
+          </p>
+        </div>
+        <a
+          className="st-btn st-btn--light st-btn--small st-display"
+          href={INSTAGRAM}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => buzz(12)}
+        >
+          @tri.be_seoul 팔로우하기
+        </a>
+      </section>
+
       <div className="st-actions">
         {mode === "own" ? (
           <>
@@ -219,7 +242,7 @@ export function SportTypeResult({
 
       <p className="st-foot">
         TRI.BE RUN CLUB ·{" "}
-        <a href="https://www.instagram.com/tri.be_seoul/" target="_blank" rel="noreferrer">
+        <a href={INSTAGRAM} target="_blank" rel="noreferrer">
           @tri.be_seoul
         </a>
       </p>
