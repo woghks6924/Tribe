@@ -79,6 +79,7 @@
   color: #fff !important;
   font-size: 19px;
   line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
   box-shadow: 5px 5px 0 rgba(21, 21, 21, 0.28);
   transition:
@@ -536,6 +537,35 @@
   margin-top: 3px;
   font-size: 13px !important;
   line-height: 1.45 !important;
+}
+
+/* 인스타그램 팔로우 — 궁합 바로 아래, 찰떡 파트너 그림과 함께 */
+.st-follow {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+  align-items: center;
+  background: var(--st-ink);
+  color: #fff;
+}
+.st-follow img {
+  width: 64px;
+  height: 64px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: st-bob 2.6s ease-in-out infinite;
+}
+.st-follow h2 {
+  margin-bottom: 4px;
+}
+.st-follow p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.st-follow .st-btn {
+  grid-column: 1 / -1;
+  box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.35);
 }
 
 .st-actions {
