@@ -1,0 +1,684 @@
+/* 운동 유형 테스트 (/running/sport-type) 전용 스타일 — 이 라우트의 layout에서만 불러온다.
+   블라인드박스 피규어 느낌: 굵은 검정 외곽선, 딱 떨어지는 그림자, 쨍한 단색 배경. */
+
+.st-root {
+  --st-ink: #151515;
+  --st-paper: #fff7e8;
+  --st-bg: #ffd21f;
+  --st-on: #151515;
+  --st-spring: linear(0, 0.36 9%, 0.87 20%, 1.11 29%, 1.16 36%, 1.1 45%, 1.01 58%, 0.98 70%, 1);
+  background: var(--st-bg);
+  color: var(--st-ink);
+  min-height: 100svh;
+  transition: background-color 0.5s ease;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+.st-display {
+  font-family: var(--font-sport-display), var(--font-pretendard), sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.st-wrap {
+  margin: 0 auto;
+  max-width: 520px;
+  min-height: 100svh;
+  padding: 20px 18px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.st-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--st-on);
+}
+.st-top a {
+  color: var(--st-on) !important;
+}
+
+.st-stage {
+  view-transition-name: st-stage;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 공통 부품 */
+.st-box {
+  background: var(--st-paper);
+  border: 3px solid var(--st-ink);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--st-ink);
+}
+
+.st-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 18px;
+  border: 3px solid var(--st-ink);
+  border-radius: 18px;
+  background: var(--st-ink);
+  color: #fff !important;
+  font-size: 19px;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 rgba(21, 21, 21, 0.28);
+  transition:
+    transform 0.18s var(--st-spring),
+    box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.st-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 rgba(21, 21, 21, 0.28);
+}
+.st-btn:focus-visible,
+.st-opt:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.st-btn--light {
+  background: var(--st-paper);
+  color: var(--st-ink) !important;
+  box-shadow: 5px 5px 0 var(--st-ink);
+}
+.st-btn--light:active {
+  box-shadow: 1px 1px 0 var(--st-ink);
+}
+.st-btn--small {
+  min-height: 46px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+
+/* 첫 화면 */
+.st-intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+}
+.st-kicker {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 3px solid var(--st-ink);
+  border-radius: 999px;
+  background: var(--st-paper);
+  font-size: 14px;
+  transform: rotate(-3deg);
+  animation: st-wiggle 3.2s ease-in-out infinite;
+}
+.st-title {
+  font-size: clamp(44px, 14vw, 68px);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.st-title span {
+  display: inline-block;
+  animation: st-pop 0.7s var(--st-spring) both;
+}
+.st-sub {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 뽑기 상자 */
+.st-gacha {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  animation: st-bob 2.6s ease-in-out infinite;
+}
+.st-gacha-box {
+  position: absolute;
+  inset: 20px 12px 0;
+  border: 3px solid var(--st-ink);
+  border-radius: 20px;
+  background: var(--st-paper);
+  box-shadow: 7px 7px 0 var(--st-ink);
+  display: grid;
+  place-items: center;
+  font-size: 96px;
+  line-height: 1;
+  overflow: hidden;
+}
+.st-gacha-box::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 30px;
+  border-bottom: 3px solid var(--st-ink);
+  background: repeating-linear-gradient(-45deg, var(--st-ink) 0 10px, #ffd21f 10px 20px);
+}
+.st-gacha-q {
+  margin-top: 26px;
+  animation: st-wiggle 1.8s ease-in-out infinite;
+}
+.st-gacha--shake {
+  animation: st-shake 0.42s linear infinite;
+}
+.st-gacha--burst {
+  animation: st-burst 0.45s ease-in forwards;
+}
+
+/* 캐릭터 행렬 */
+.st-parade {
+  width: 100vw;
+  max-width: 100vw;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.st-parade-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  padding: 6px 0 12px;
+  animation: st-march 38s linear infinite;
+}
+.st-parade img {
+  width: 68px;
+  height: 68px;
+  border: 3px solid var(--st-ink);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.st-parade img:nth-child(odd) {
+  rotate: -5deg;
+}
+.st-parade img:nth-child(even) {
+  rotate: 5deg;
+  translate: 0 6px;
+}
+
+/* 문항 */
+.st-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--st-on);
+}
+.st-track {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  border: 3px solid var(--st-ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.st-track-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--st-ink);
+  transition: width 0.5s var(--st-spring);
+}
+.st-track-dot {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 3px solid var(--st-ink);
+  border-radius: 50%;
+  background: var(--st-paper);
+  transition: left 0.5s var(--st-spring);
+  animation: st-hop 0.6s ease-in-out infinite alternate;
+}
+.st-q {
+  padding: 22px 20px;
+  font-size: clamp(24px, 7.4vw, 30px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.st-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-opt {
+  appearance: none;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 16px;
+  border: 3px solid var(--st-ink);
+  border-radius: 18px;
+  background: var(--st-paper);
+  color: var(--st-ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--st-ink);
+  transition:
+    transform 0.18s var(--st-spring),
+    box-shadow 0.18s ease,
+    background-color 0.15s ease;
+  animation: st-pop 0.5s var(--st-spring) both;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.st-opt:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.st-opt:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.st-opt:nth-child(4) {
+  animation-delay: 0.18s;
+}
+@media (hover: hover) {
+  .st-opt:hover {
+    transform: translate(-2px, -2px) rotate(-0.6deg);
+    box-shadow: 7px 7px 0 var(--st-ink);
+  }
+}
+.st-opt:active,
+.st-opt[data-picked="true"] {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--st-ink);
+  background: var(--st-ink);
+  color: #fff;
+}
+.st-back {
+  appearance: none;
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--st-on);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.st-back[disabled] {
+  visibility: hidden;
+}
+
+/* 뽑는 중 */
+.st-opening {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  text-align: center;
+  font-size: 26px;
+}
+
+/* 결과 */
+.st-result {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.st-card {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  transform: perspective(900px) rotateX(var(--st-rx, 0deg)) rotateY(var(--st-ry, 0deg));
+  transition: transform 0.25s ease-out;
+  animation: st-card-in 0.9s var(--st-spring) both;
+  will-change: transform;
+}
+.st-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.55) 46%,
+    rgba(255, 255, 255, 0.08) 54%,
+    transparent 66%
+  );
+  background-size: 240% 240%;
+  background-position: var(--st-sx, 120%) 0;
+  mix-blend-mode: soft-light;
+  transition: background-position 0.25s ease-out;
+}
+.st-card-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  padding: 5px 12px;
+  border: 3px solid var(--st-ink);
+  border-radius: 999px;
+  background: var(--st-paper);
+  font-size: 13px;
+  transform: rotate(-4deg);
+}
+.st-card-art {
+  position: relative;
+  aspect-ratio: 1;
+  border-bottom: 3px solid var(--st-ink);
+  background: var(--st-bg);
+}
+.st-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: st-figure 1.1s var(--st-spring) 0.15s both;
+  transform-origin: 50% 88%;
+}
+.st-card-body {
+  padding: 18px 20px 22px;
+  text-align: center;
+}
+.st-card-animal {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.st-card-name {
+  margin-top: 4px;
+  font-size: clamp(30px, 9vw, 38px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.st-card-line {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.st-panel {
+  padding: 18px 20px 20px;
+}
+.st-panel h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.st-panel p {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st-chip {
+  padding: 6px 12px;
+  border: 2px solid var(--st-ink);
+  border-radius: 999px;
+  background: var(--st-bg);
+  color: var(--st-on);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.st-stats {
+  display: grid;
+  gap: 10px;
+}
+.st-stat {
+  display: grid;
+  grid-template-columns: 52px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.st-stat-bar {
+  height: 16px;
+  border: 2px solid var(--st-ink);
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+.st-stat-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-right: 2px solid var(--st-ink);
+  background: var(--st-bg);
+  transition: width 1s var(--st-spring);
+}
+.st-stat-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-says {
+  display: grid;
+  gap: 10px;
+}
+.st-say {
+  position: relative;
+  padding: 12px 14px;
+  border: 2px solid var(--st-ink);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.st-say b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.st-mates {
+  display: grid;
+  gap: 12px;
+}
+.st-mate {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border: 2px solid var(--st-ink);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--st-ink) !important;
+  text-decoration: none;
+  transition: transform 0.18s var(--st-spring);
+}
+.st-mate:active {
+  transform: scale(0.97);
+}
+.st-mate img {
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--st-ink);
+  border-radius: 16px;
+  object-fit: cover;
+}
+.st-mate .st-mate-kind {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+.st-mate .st-mate-name {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.st-mate-why {
+  margin-top: 3px;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+.st-actions {
+  display: grid;
+  gap: 12px;
+}
+.st-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.st-note {
+  min-height: 20px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-on);
+}
+.st-foot {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-on);
+}
+.st-foot a {
+  color: var(--st-on) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.st-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* 스크롤에 맞춰 떠오르는 패널 — 지원하는 브라우저에서만 */
+@supports (animation-timeline: view()) {
+  .st-rise {
+    animation: st-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+/* 화면 전환 */
+::view-transition-old(st-stage) {
+  animation: st-out 0.22s ease-in both;
+}
+::view-transition-new(st-stage) {
+  animation: st-in 0.42s var(--st-spring, ease-out) both;
+}
+
+@keyframes st-out {
+  to {
+    opacity: 0;
+    transform: translateX(-36px) rotate(-2deg);
+  }
+}
+@keyframes st-in {
+  from {
+    opacity: 0;
+    transform: translateX(44px) rotate(2deg);
+  }
+}
+@keyframes st-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+}
+@keyframes st-bob {
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+@keyframes st-wiggle {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}
+@keyframes st-hop {
+  to {
+    translate: 0 -4px;
+  }
+}
+@keyframes st-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(-7px, 2px) rotate(-5deg);
+  }
+  75% {
+    transform: translate(7px, -2px) rotate(5deg);
+  }
+}
+@keyframes st-burst {
+  to {
+    opacity: 0;
+    transform: scale(1.7) rotate(8deg);
+  }
+}
+@keyframes st-march {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes st-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(60px) rotateX(18deg) scale(0.86);
+  }
+}
+@keyframes st-figure {
+  from {
+    transform: translateY(40%) scale(0.5) rotate(-12deg);
+  }
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-root *,
+  .st-root *::before,
+  .st-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  ::view-transition-old(st-stage),
+  ::view-transition-new(st-stage) {
+    animation: none;
+  }
+}
