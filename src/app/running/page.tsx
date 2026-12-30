@@ -3,8 +3,6 @@ import Link from "next/link";
 import { getEffectiveRunningFormStatus, getPublishedRunningForms, normalizeExternalUrl } from "@/lib/running";
 import { RunningCalendarButton } from "@/components/running/running-calendar-button";
 import { RaceEntryButton } from "@/components/running/race-entry-button";
-import { XmasEntryButton } from "@/components/running/xmas-entry-button";
-import { getPhase as getXmasPhase } from "@/lib/xmas/server";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +36,7 @@ const STATUS_BADGE = {
 
 export default async function RunningEventsPage() {
   const forms = await getPublishedRunningForms();
-  // 크리스마스 탭은 12/31까지만 보인다 — 닫히면 자동으로 사라진다.
-  const showXmas = getXmasPhase() !== "closed";
+  // 크리스마스 탭(XmasEntryButton)은 2026 시즌 종료로 내렸다. 다음 시즌에 다시 올릴 때 여기 버튼 줄에 되살린다.
 
   return (
     <div className="flex flex-col gap-8 px-5 py-10 sm:px-10">
@@ -60,7 +57,6 @@ export default async function RunningEventsPage() {
             >
               WOD Display
             </Link>
-            {showXmas && <XmasEntryButton />}
             <Link
               href="/running/fortune"
               className="w-fit cursor-pointer border border-[#c63d2b] bg-[#c63d2b] px-3 py-1.5 text-xs font-bold tracking-[0.06em] text-white! uppercase transition-colors hover:bg-[#1f1b16]"
