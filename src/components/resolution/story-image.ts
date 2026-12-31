@@ -11,7 +11,6 @@ const RED = "#e4402f";
 const FONT_FAMILY: Record<string, string> = {
   kkokkoma: "RsKkokkoma",
   minguk: "RsMinguk",
-  halmae: "RsHalmae",
   thistle: "RsThistle",
   night: "RsNight",
   silla: "RsSilla",

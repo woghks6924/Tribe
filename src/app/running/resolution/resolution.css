@@ -38,11 +38,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "RsHalmae";
-  src: url("/fonts/resolution/halmae.woff") format("woff");
-  font-display: swap;
-}
-@font-face {
   font-family: "RsThistle";
   src: url("/fonts/resolution/thistle.woff2") format("woff2");
   font-display: swap;
@@ -64,10 +59,6 @@
 .rs-font-minguk {
   font-family: "RsMinguk", "RsKkokkoma", cursive;
   --rs-fs: 0.96;
-}
-.rs-font-halmae {
-  font-family: "RsHalmae", "RsKkokkoma", cursive;
-  --rs-fs: 1.04;
 }
 .rs-font-thistle {
   font-family: "RsThistle", "RsKkokkoma", cursive;

@@ -44,7 +44,6 @@ export type ColorKey = (typeof COLORS)[number]["key"];
 export const FONTS = [
   { key: "kkokkoma", label: "꼬꼬마", credit: "학교안심 꼬꼬마(KERIS)" },
   { key: "minguk", label: "어린이", credit: "윤초록우산어린이 민국(초록우산 어린이재단·윤디자인그룹)" },
-  { key: "halmae", label: "할매", credit: "칠곡할매 이원순체(칠곡군)" },
   { key: "thistle", label: "엉겅퀴", credit: "나눔손글씨 엉겅퀴체(네이버)" },
   { key: "night", label: "고운밤", credit: "카페24 고운밤(Cafe24)" },
   { key: "silla", label: "붓글씨", credit: "신라문화체(경주시)" },
