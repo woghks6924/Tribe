@@ -24,6 +24,7 @@ import {
   type NoteView,
 } from "@/lib/resolution/constants";
 import { blip, burst, buzz, prefersReducedMotion, withTransition } from "./effects";
+import { renderWallFull, renderWallStory } from "./board-image";
 import { renderResolutionStory } from "./story-image";
 
 const BASE = "/running/resolution";
@@ -150,6 +151,9 @@ export function ResolutionWall({ initialNotes, focusId }: { initialNotes: NoteVi
   const [hint, setHint] = useState("벽을 끌어서 다른 사람 다짐을 구경해 보세요");
   const [manage, setManage] = useState<{ open: boolean; pin: string; text: string; note: string }>({ open: false, pin: "", text: "", note: "" });
   const [bump, setBump] = useState(false);
+  // 벽 전체 이미지(스토리용) — 만들면 미리보기로 보여주고 공유·저장한다.
+  const [board, setBoard] = useState<{ blob: Blob; src: string } | null>(null);
+  const [boardNote, setBoardNote] = useState("");
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -159,6 +163,7 @@ export function ResolutionWall({ initialNotes, focusId }: { initialNotes: NoteVi
   const detailRef = useRef<HTMLDialogElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const heartRef = useRef<HTMLCanvasElement>(null);
+  const boardRef = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ dx: number; dy: number; lastX: number; lastT: number } | null>(null);
 
   const countdown = useCountdown();
@@ -500,6 +505,62 @@ export function ResolutionWall({ initialNotes, focusId }: { initialNotes: NoteVi
     setHint("낙서를 지웠어요");
   }
 
+  function saveBlob(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  // 벽 전체를 스토리용 이미지 한 장으로 만든다.
+  async function openBoard() {
+    buzz(10);
+    blip("pick");
+    setBoardNote("벽을 한 장으로 그리는 중…");
+    boardRef.current?.showModal();
+    try {
+      const blob = await renderWallStory(notes);
+      setBoard((prev) => {
+        if (prev) URL.revokeObjectURL(prev.src);
+        return { blob, src: URL.createObjectURL(blob) };
+      });
+      setBoardNote("");
+    } catch {
+      setBoardNote("이미지를 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  async function shareBoard() {
+    if (!board) return;
+    const file = new File([board.blob], "tribe-2027-resolution-wall.png", { type: "image/png" });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+      } else {
+        saveBlob(board.blob, file.name);
+        setBoardNote("이미지를 저장했어요. 스토리에 올려보세요.");
+      }
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === "AbortError")) setBoardNote("공유하지 못했어요.");
+    }
+  }
+
+  async function saveFullBoard() {
+    if (busy) return;
+    setBusy(true);
+    setBoardNote("큰 이미지를 그리는 중…");
+    try {
+      saveBlob(await renderWallFull(notes), "tribe-2027-resolution-wall-full.png");
+      setBoardNote("벽 전체 이미지를 저장했어요.");
+    } catch {
+      setBoardNote("큰 이미지를 만들지 못했어요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function findMine() {
     const target = [...notes].reverse().find((n) => mine.includes(n.id));
     if (!target) return;
@@ -614,13 +675,18 @@ export function ResolutionWall({ initialNotes, focusId }: { initialNotes: NoteVi
         <Link className="rs-pill" href="/running">
           TRI.BE RUN CLUB
         </Link>
-        {hasMine ? (
-          <button className="rs-pill" type="button" onClick={findMine}>
-            내 낙서 찾기
+        <div className="rs-top-right">
+          <button className="rs-pill" type="button" onClick={openBoard}>
+            벽 저장
           </button>
-        ) : (
-          <span className="rs-pill">낙서 {notes.length}개</span>
-        )}
+          {hasMine ? (
+            <button className="rs-pill" type="button" onClick={findMine}>
+              내 낙서 찾기
+            </button>
+          ) : (
+            <span className="rs-pill">낙서 {notes.length}개</span>
+          )}
+        </div>
       </div>
 
       <div className="rs-bottom">
@@ -740,6 +806,29 @@ export function ResolutionWall({ initialNotes, focusId }: { initialNotes: NoteVi
             벽에 붙이러 가기
           </button>
           <p className="rs-credit">글꼴: {FONTS.map((f) => f.credit).join(", ")}</p>
+        </div>
+      </dialog>
+
+      {/* 벽 전체 이미지 창 */}
+      <dialog className="rs-sheet" ref={boardRef} aria-label="벽 전체 이미지" onClick={(e) => e.target === e.currentTarget && boardRef.current?.close()}>
+        <button className="rs-pill rs-close" type="button" onClick={() => boardRef.current?.close()}>
+          닫기
+        </button>
+        <div className="rs-sheet-body">
+          <h2>벽 전체를 한 장으로</h2>
+          <div className="rs-board-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element -- 방금 그린 이미지 */}
+            {board ? <img src={board.src} alt="낙서 벽 전체를 담은 스토리용 이미지" /> : <span>…</span>}
+          </div>
+          <button className="rs-btn" type="button" onClick={shareBoard} disabled={!board}>
+            스토리로 공유하기
+          </button>
+          <button className="rs-btn rs-btn--paper rs-btn--small" type="button" onClick={saveFullBoard} disabled={busy}>
+            벽 전체 큰 이미지 저장
+          </button>
+          <p className="rs-error" aria-live="polite">
+            {boardNote}
+          </p>
         </div>
       </dialog>
 
