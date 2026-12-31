@@ -16,7 +16,6 @@ import {
   TEXT_MAX,
   WALL_H,
   WALL_W,
-  categoryLabel,
   colorOf,
   type Category,
   type ColorKey,
@@ -65,7 +64,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 // 낙서 한 장의 생김새 — 벽, 미리보기, 자세히 보기에서 같이 쓴다.
 function NoteFace({ note, showCheers = true }: { note: Pick<NoteView, "name" | "text" | "category" | "kind" | "font" | "cheers">; showCheers?: boolean }) {
   const text = note.text || "여기에 다짐이 써져요";
-  const by = `${note.name || "이름"} · ${categoryLabel(note.category)}`;
+  const by = note.name || "이름";
   return (
     <>
       {note.kind === "sticker" ? (
