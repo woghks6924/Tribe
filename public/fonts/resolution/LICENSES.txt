@@ -1,0 +1,9 @@
+새해 다짐 낙서 벽(/running/resolution)에서 고를 수 있는 손글씨 글꼴과 출처.
+글꼴 파일은 배포된 웹폰트 그대로 싣고, 글자 모양을 바꾸지 않았다.
+
+- kkokkoma.woff2 — 학교안심 꼬꼬마 / KERIS(한국교육학술정보원) / SIL Open Font License 1.1 (npm @kfonts/hakgyoansim-kkokkoma)
+- thistle.woff2  — 나눔손글씨 엉겅퀴체 / NAVER / SIL Open Font License 1.1 (npm @kfonts/nanum-handwritting-eonggeongkwiche)
+- night.woff2    — 카페24 고운밤 / Cafe24 / SIL Open Font License 1.1
+- minguk.woff    — 윤초록우산어린이 민국 / 초록우산 어린이재단 × (주)윤디자인그룹 / 누구나 무료 사용, 수정·유료 판매 금지 (npm @noonnu/minguk-regular)
+- halmae.woff    — 칠곡할매 이원순체 / 칠곡군 / 개인·기업 무료 사용, 변형·유료 판매 금지, 출처 표기 (npm @noonnu/chilgok-lws)
+- silla.woff2    — 신라문화체 / 경주시 / 누구나 무료 사용, 변형·판매 금지, 출처 표기 권장 (npm @noonnu/shilla-culture-b-bold)
