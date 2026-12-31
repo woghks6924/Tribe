@@ -628,6 +628,30 @@ textarea.rs-input {
   animation: rs-bump 0.45s var(--rs-spring);
 }
 
+.rs-top-right {
+  display: flex;
+  gap: 8px;
+}
+.rs-top .rs-pill {
+  padding-inline: 11px;
+  font-size: 14px;
+}
+.rs-board-shot {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  background: rgba(42, 36, 32, 0.08);
+  border: 3px solid var(--rs-ink);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.rs-board-shot img {
+  display: block;
+  width: 100%;
+  max-height: 52svh;
+  object-fit: contain;
+}
+
 .rs-detail-note {
   view-transition-name: rs-open;
 }
