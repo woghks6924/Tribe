@@ -69,6 +69,12 @@ export default async function RunningEventsPage() {
             >
               운동 유형 테스트
             </Link>
+            <Link
+              href="/running/resolution"
+              className="w-fit cursor-pointer border border-[#2a2420] bg-[#e4402f] px-3 py-1.5 text-xs font-bold tracking-[0.06em] text-white! uppercase transition-colors hover:bg-[#2a2420]"
+            >
+              새해 다짐 벽
+            </Link>
           </div>
         </div>
       </div>

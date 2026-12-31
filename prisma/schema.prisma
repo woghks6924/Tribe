@@ -833,3 +833,28 @@ model FortuneReading {
   @@index([ipHash, createdAt])
   @@index([createdAt])
 }
+
+// 2027 새해 다짐 낙서 벽(/running/resolution) — 다짐 한 줄을 벽의 원하는 자리에 붙인다.
+// 로그인 없이 쓰고, 숫자 4자리 비밀번호로 본인이 고치거나 지운다.
+model ResolutionNote {
+  id       String @id @default(cuid())
+  name     String // 최대 10자
+  text     String // 최대 60자
+  category String // 운동·일·관계 등 다짐 종류
+  kind     String // scribble(낙서) | postit(포스트잇) | sticker(양 스티커)
+  color    String // 펜·종이 색
+  font     String // 손글씨체
+  x        Int // 벽 안의 위치(px, 벽 크기는 앱에서 고정)
+  y        Int
+  rotation Int    @default(0) // 기울기(도)
+  cheers   Int    @default(0)
+
+  pinHash        String
+  failedPinCount Int       @default(0)
+  pinLockedUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
