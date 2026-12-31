@@ -1,7 +1,7 @@
 // 인스타 스토리용 9:16 이미지(1080x1920)를 브라우저에서 그린다.
 // 스토리 화면의 위·아래 약 250px은 인스타 UI에 가려지므로 주요 내용은 그 안쪽에 둔다.
 
-import { categoryLabel, colorOf, type NoteView } from "@/lib/resolution/constants";
+import { colorOf, type NoteView } from "@/lib/resolution/constants";
 
 const W = 1080;
 const H = 1920;
@@ -138,7 +138,7 @@ export async function renderResolutionStory(_root: HTMLElement, note: NoteView):
   ctx.fillStyle = INK;
   ctx.globalAlpha = 0.7;
   ctx.font = `44px ${ui}`;
-  ctx.fillText(`${note.name} · ${categoryLabel(note.category)}`, 0, y + 62);
+  ctx.fillText(note.name, 0, y + 62);
   ctx.globalAlpha = 1;
   ctx.restore();
 
